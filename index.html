@@ -1030,7 +1030,7 @@ document.addEventListener('change', async e => {
   const t = e.target;
   if (t.name === 'unknown') $('#time').hidden = t.checked;
   if (t.name === 'place') { const sp = t.value !== '__' && country(t.value).split; $('#custom').hidden = t.value !== '__'; $('#cityBox').hidden = !sp; $('#city').innerHTML = sp ? cityOptions(t.value, '') : ''; }
-  if (t.dataset.ch === 'lang') { if (st.view === 'form') grab(); setLang(t.value); render('[data-ch=lang]'); if (store.saveLang) await store.saveLang(lang); }
+  if (t.dataset.ch === 'lang') { if (st.view === 'form') grab(); setLang(t.value); t.blur(); render(); if (store.saveLang) await store.saveLang(lang); }
   if (t.dataset.ch === 'cityNow') { const p = person(), q = modern(p.place); p.place = t.value ? { c: q.c, city: t.value } : { c: q.c }; await keep(); render('#cityNow'); }
 });
 document.addEventListener('submit', async e => {
