@@ -43,6 +43,8 @@ button{background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit
 .top h1{font-size:17px;font-weight:700}
 .tools{display:flex;align-items:center;gap:18px}
 select.lang{text-align:right;text-align-last:right;width:auto;min-height:44px;padding:0 18px 0 0;border:0;background-color:transparent;font-weight:600;background-position:right 5px center,right 0 center;background-size:5px 5px}
+.langBox{display:flex;flex-direction:column;align-items:flex-end}
+.langLabel{font-size:11px;line-height:1.3;font-weight:600;color:var(--soft);padding-right:18px;white-space:nowrap}
 .people{display:flex;gap:20px;overflow-x:auto;padding-top:6px;padding-bottom:12px;scrollbar-width:none}
 .people::-webkit-scrollbar{display:none}
 .people button{flex:none;min-height:44px;font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--soft);opacity:.62}
@@ -812,7 +814,7 @@ const keywords = l => cap(uniq([L.god[l.sg].k, L.god[l.bg].k]).join(L.join));
 
 /* ---- 화면 ---- */
 const glyphs = p => '<span class="pair" aria-hidden="true"><i class="el' + (p.s >> 1) + '">' + p.hanja[0] + '</i><i class="el' + Saju.BRANCH_EL[p.b] + '">' + p.hanja[1] + '</i></span>';
-const langPick = () => '<select class="lang" data-ch="lang" aria-label="' + L.u.language + '">' + LANG_LIST.map(k => '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + LANGS[k].label + '</option>').join('') + '</select>';
+const langPick = () => '<div class="langBox"><span class="langLabel" aria-hidden="true">언어(Language)</span><select class="lang" data-ch="lang" aria-label="' + L.u.language + '">' + LANG_LIST.map(k => '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + LANGS[k].label + '</option>').join('') + '</select></div>';
 const topBar = (title, btn) => '<header class="top"><h1>' + title + '</h1><div class="tools">' + langPick() + btn + '</div></header>';
 const link = (act, text, more) => '<button class="link' + (act === 'ask' || act === 'del' ? ' danger' : '') + '" type="button" data-act="' + act + '"' + (more || '') + '>' + text + '</button>';
 function cell(x, stem) {
