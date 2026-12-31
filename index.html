@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사주 노트</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ground:#F1F5F4; --ink:#1A2225; --soft:#526068; --line:#CBD6D5; --field:#FFFFFF;
+  --el0:#2E7D64; --el1:#C5412E; --el2:#E0A92F; --el3:#C6D0D2; --el4:#22313F;
+  --on0:#FFFFFF; --on1:#FFFFFF; --on2:#1A2225; --on3:#1A2225; --on4:#FFFFFF;
+  --focus:#1D5FBF; --warn:#A33422;
+  --hanja:"Hiragino Mincho ProN","Songti TC","Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR","Batang",serif;
+  --sans:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ground:#1B2326; --ink:#E8EEEC; --soft:#A6B4B7; --line:#3A484C; --field:#253034;
+    --el0:#2F8468; --el1:#C94A37; --el2:#DCA734; --el3:#BFCACC; --el4:#40607F;
+    --focus:#8DB8FF; --warn:#FF9C8B;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset{margin:0;padding:0;border:0}
+ol,ul{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto}
+.pad{padding-left:20px;padding-right:20px}
+.el0{background:var(--el0);color:var(--on0)}
+.el1{background:var(--el1);color:var(--on1)}
+.el2{background:var(--el2);color:var(--on2)}
+.el3{background:var(--el3);color:var(--on3)}
+.el4{background:var(--el4);color:var(--on4)}
+.elx{background:var(--field);color:var(--soft)}
+
+/* 위쪽: 제목과 사람 고르기 */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-top:calc(18px + env(safe-area-inset-top))}
+.top h1{font-size:17px;font-weight:700}
+.people{display:flex;gap:20px;overflow-x:auto;padding-top:6px;padding-bottom:12px;scrollbar-width:none}
+.people::-webkit-scrollbar{display:none}
+.people button{flex:none;min-height:44px;font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--soft);opacity:.62}
+.people button[aria-pressed=true]{color:var(--ink);opacity:1}
+.link{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--soft)}
+
+/* 네 기둥 */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr)}
+.col-name{font-size:14px;color:var(--soft);text-align:center;padding-bottom:6px}
+.cell{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;height:138px;padding:10px 4px 9px}
+.god{font-size:14px;line-height:1.3}
+.hanja{font-family:var(--hanja);font-size:54px;line-height:1;align-self:center}
+.read{font-size:15px;font-weight:700;line-height:1.3}
+.unknown{align-self:center;font-size:15px}
+.note{padding-top:14px;color:var(--soft);font-size:15px}
+.note p+p{margin-top:6px}
+.note strong{color:var(--ink);font-weight:700}
+.me{padding-top:18px}
+.me h2{font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.01em}
+.me p{margin-top:4px}
+
+/* 탭 */
+.tabs{display:flex;gap:22px;margin-top:26px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:48px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+
+/* 연도별·10년 흐름 목록 */
+.rows>li{border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:var(--numw,64px) 1fr auto;gap:14px;align-items:center;width:100%;min-height:76px;padding:12px 0}
+.num{font-size:25px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.num small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--soft);margin-top:4px}
+.luck{--numw:84px}
+.mid b{display:block;font-weight:700;line-height:1.4}
+.mid>span{display:block;font-size:15px;color:var(--soft);line-height:1.45}
+.pair{display:flex}
+.pair i{display:grid;place-items:center;width:34px;height:42px;font-style:normal;font-family:var(--hanja);font-size:21px;line-height:1}
+.body{padding:2px 0 22px}
+.body h3{font-size:15px;font-weight:700;margin-top:16px}
+.body h3 span{font-weight:500;color:var(--soft)}
+.body li{padding-left:14px;position:relative}
+.body li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;background:var(--soft)}
+.body .when{font-size:15px;color:var(--soft)}
+.now{color:var(--warn);font-weight:700;margin-left:4px}
+.months{margin-top:8px;border-top:1px solid var(--line)}
+.body .months li{display:grid;grid-template-columns:62px 58px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}
+.body .months li::before{content:none}
+.months .d{color:var(--soft);font-variant-numeric:tabular-nums}
+.months b{font-weight:700}
+.months em{display:block;font-style:normal;color:var(--soft)}
+.more{display:block;width:100%;min-height:52px;margin-top:4px}
+
+/* 음양오행 */
+.els>li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;min-height:58px;border-bottom:1px solid var(--line)}
+.els .nm{font-weight:700}
+.els .nm span{font-family:var(--hanja);font-weight:400;margin-left:3px;color:var(--soft)}
+.els .set{display:flex;flex-wrap:wrap}
+.els .set i{display:grid;place-items:center;width:38px;height:42px;font-style:normal;font-family:var(--hanja);font-size:22px;line-height:1}
+.els .ct{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.els .none{color:var(--soft);font-size:15px}
+.sub{margin-top:22px}
+.sub h2{font-size:17px;font-weight:700}
+.yy{display:flex;margin:10px 0 8px;height:30px}
+.yy span{flex:1}
+.yy .in{background:var(--ink)}
+.yy .out{background:var(--field);box-shadow:inset 0 0 0 1px var(--ink)}
+.list p+p{margin-top:8px}
+
+/* 아래쪽 */
+.foot{margin-top:34px;padding-bottom:36px}
+.acts{display:flex;flex-wrap:wrap;gap:4px 22px}
+.confirm{margin-top:8px;padding:14px 16px;background:var(--field);border:1px solid var(--line)}
+.confirm div{display:flex;gap:22px}
+.danger{color:var(--warn)}
+.fine{margin-top:16px;font-size:14px;color:var(--soft)}
+.fine p+p{margin-top:4px}
+.bad{color:var(--warn);font-weight:700}
+
+/* 입력 */
+form .group{margin-top:24px}
+form .group>label:not(.check),form legend{display:block;font-weight:700;margin-bottom:6px;padding:0}
+.hint{font-size:14px;color:var(--soft);margin-top:6px}
+.err{color:var(--warn);font-size:15px;font-weight:600;margin-top:6px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:50px;padding:10px 14px;background:var(--field);border:1px solid var(--soft);border-radius:0;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(-45deg,transparent 50%,var(--soft) 50%);background-size:7px 7px;background-position:right 21px center,right 15px center;background-repeat:no-repeat;padding-right:40px}
+.trio{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.unit{position:relative}
+.unit span{position:absolute;right:14px;top:0;line-height:50px;color:var(--soft);pointer-events:none}
+.unit input{padding-right:36px}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.pick label{position:relative;display:grid;place-items:center;min-height:50px;padding:0 6px;border:1px solid var(--soft);margin-left:-1px;font-weight:600;cursor:pointer;text-align:center;line-height:1.3}
+.pick label:first-child{margin-left:0}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick label:has(input:checked){background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.pick label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px;z-index:1}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px}
+.check input{width:22px;height:22px;accent-color:var(--ink);margin:0}
+details{margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details .group:first-of-type{margin-top:4px}
+details .group:last-child{margin-bottom:20px}
+.btn{display:block;width:100%;min-height:54px;margin-top:28px;background:var(--ink);color:var(--ground);font-weight:700;text-align:center}
+.form-title{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.35;padding-top:14px}
+textarea{min-height:52vh;line-height:1.6;font-size:16px;margin-top:14px;resize:vertical}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== SAJU ENGINE 시작 : 이 구역의 계산식은 바꾸지 말 것 ===== */
+const Saju = (function () {
+  'use strict';
+  const STEM = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+  const STEM_H = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const BRANCH = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+  const BRANCH_H = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  const ANIMAL = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+  const EL = ['목', '화', '토', '금', '수'];
+  const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+  const BRANCH_MAIN = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];            // 지장간 본기
+  const HIDDEN = [[8, 9], [9, 7, 5], [4, 2, 0], [0, 1], [1, 9, 4], [4, 6, 2], [2, 5, 3], [3, 1, 5], [4, 8, 6], [6, 7], [7, 3, 4], [4, 0, 8]];
+  const GODS = [['비견', '겁재'], ['식신', '상관'], ['편재', '정재'], ['편관', '정관'], ['편인', '정인']];
+  const TERM = ['입춘', '경칩', '청명', '입하', '망종', '소서', '입추', '백로', '한로', '입동', '대설', '소한'];
+  const MIN = 60000, DAY = 86400000, YEAR = 365.2422 * DAY;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const rad = Math.PI / 180;
+
+  /* 태양 황경 (Bretagnon-Simon 급수, 오차 1분 안팎) */
+  const SX = [403406, 195207, 119433, 112392, 3891, 2819, 1721, 660, 350, 334, 314, 268, 242, 234, 158, 132, 129, 114, 99, 93, 86, 78, 72, 68, 64, 46, 38, 37, 32, 29, 28, 27, 27, 25, 24, 21, 21, 20, 18, 17, 14, 13, 13, 13, 12, 10, 10, 10, 10];
+  const SY = [270.54861, 340.19128, 63.91854, 331.26220, 317.843, 86.631, 240.052, 310.26, 247.23, 260.87, 297.82, 343.14, 166.79, 81.53, 3.50, 132.75, 182.95, 162.03, 29.8, 266.4, 249.2, 157.6, 257.8, 185.1, 69.9, 8.0, 197.1, 250.4, 65.3, 162.7, 341.5, 291.6, 98.5, 146.7, 110.0, 5.2, 342.6, 230.9, 256.1, 45.3, 242.9, 115.2, 151.8, 285.3, 53.3, 126.6, 205.7, 85.9, 146.1];
+  const SZ = [0.9287892, 35999.1376958, 35999.4089666, 35998.7287385, 71998.20261, 71998.4403, 36000.35726, 71997.4812, 32964.4678, -19.4410, 445267.1117, 45036.8840, 3.1008, 22518.4434, -19.9739, 65928.9345, 9038.0293, 3034.7684, 33718.148, 3034.448, -2280.773, 29929.992, 31556.493, 149.588, 9037.750, 107997.405, -4444.176, 151.771, 67555.316, 31556.080, -4561.540, 107996.706, 1221.655, 62894.167, 31437.369, 14578.298, -31931.757, 34777.243, 1221.999, 62894.511, -4442.039, 107997.909, 119.066, 16859.071, -4.578, 26895.292, -39.127, 12297.536, 90073.778];
+  const DT = [[1900, -3], [1910, 10], [1920, 21], [1940, 24], [1950, 29], [1960, 33], [1970, 40], [1980, 51], [1990, 57], [2000, 64], [2010, 66], [2020, 69], [2050, 75], [2100, 100]];
+  function deltaT(ms) {
+    const y = 1970 + ms / YEAR;
+    if (y <= DT[0][0]) return DT[0][1];
+    for (let i = 1; i < DT.length; i++) if (y <= DT[i][0]) {
+      const a = DT[i - 1], b = DT[i];
+      return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]);
+    }
+    return DT[DT.length - 1][1];
+  }
+  const century = ms => ((ms + deltaT(ms) * 1000) / DAY + 2440587.5 - 2451545) / 36525;
+  function sunLon(ms) {
+    const c = century(ms);
+    let s = 0;
+    for (let i = 0; i < SX.length; i++) s += SX[i] * Math.sin((SY[i] + SZ[i] * c) * rad);
+    let l = 282.7771834 + 36000.76953744 * c + 0.000005729577951308232 * s;
+    l += 0.0000974 * Math.cos((177.63 + 35999.01848 * c) * rad) - 0.005575;
+    l += -0.004778 * Math.sin((124.90 - 1934.134 * c + 0.002063 * c * c) * rad) - 0.0003667 * Math.sin((201.11 + 72001.5377 * c + 0.00057 * c * c) * rad);
+    return mod(l, 360);
+  }
+  /* near 근처에서 태양 황경이 lon이 되는 순간 */
+  function termTime(lon, near) {
+    let t = near;
+    for (let i = 0; i < 12; i++) {
+      const diff = mod(lon - sunLon(t) + 180, 360) - 180;
+      t += diff / 360 * YEAR;
+      if (Math.abs(diff) < 1e-7) break;
+    }
+    return Math.round(t);
+  }
+  /* 사주 기준 y년의 k번째 달(0=인월)이 시작하는 순간 */
+  const monthStart = (y, k) => termTime(mod(315 + 30 * k, 360), Date.UTC(y, 1, 4) + k * YEAR / 12);
+
+  /* 균시차(분) */
+  function eqTime(ms) {
+    const c = century(ms), L = (280.46646 + 36000.76983 * c) * rad, M = (357.52911 + 35999.05029 * c) * rad;
+    const e = 0.016708634 - 0.000042037 * c, y = Math.pow(Math.tan((23.4393 - 0.013 * c) * rad / 2), 2);
+    return 4 / rad * (y * Math.sin(2 * L) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L) - 0.5 * y * y * Math.sin(4 * L) - 1.25 * e * e * Math.sin(2 * M));
+  }
+
+  /* 시간대: IANA 이름("Asia/Seoul") 또는 시차 숫자(시간 단위) */
+  const fmts = {};
+  function offsetMin(tz, ms) {
+    if (typeof tz === 'number') return tz * 60;
+    const f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+    const p = {};
+    f.formatToParts(new Date(ms)).forEach(x => { p[x.type] = +x.value; });
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / MIN);
+  }
+  function toUtc(localMs, tz) {
+    let u = localMs - offsetMin(tz, localMs) * MIN;
+    for (let i = 0; i < 2; i++) u = localMs - offsetMin(tz, u) * MIN;
+    return u;
+  }
+  function dstMin(tz, ms) {
+    if (typeof tz === 'number') return 0;
+    const y = new Date(ms).getUTCFullYear();
+    const base = Math.min(offsetMin(tz, Date.UTC(y, 0, 2)), offsetMin(tz, Date.UTC(y, 6, 2)));
+    return offsetMin(tz, ms) - base === 60 ? 60 : 0;
+  }
+
+  /* 음력(한국) -> 양력. 없는 날짜면 null */
+  let dangi;
+  function lunarOf(ms) {
+    dangi = dangi || new Intl.DateTimeFormat('en-US-u-ca-dangi', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' });
+    const p = {};
+    dangi.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+    return { y: parseInt(p.relatedYear || p.year, 10), m: parseInt(String(p.month).replace(/\D/g, ''), 10), leap: /\D/.test(String(p.month)), d: parseInt(p.day, 10) };
+  }
+  function lunarToSolar(y, m, d, leap) {
+    for (let i = 0; i < 400; i++) {
+      const ms = Date.UTC(y, 0, 20, 3) + i * DAY, l = lunarOf(ms);
+      if (l.y === y && l.m === m && l.d === d && l.leap === !!leap) {
+        const t = new Date(ms);
+        return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+      }
+    }
+    return null;
+  }
+
+  /* 간지 */
+  const idx60 = (s, b) => mod(6 * s - 5 * b, 60);
+  const pillar = i => ({ i: mod(i, 60), s: mod(i, 10), b: mod(i, 12), name: STEM[mod(i, 10)] + BRANCH[mod(i, 12)], hanja: STEM_H[mod(i, 10)] + BRANCH_H[mod(i, 12)] });
+  const yearPillar = y => pillar(y - 4);
+  const monthPillar = (yearStem, k) => pillar(idx60(mod((yearStem % 5) * 2 + 2 + k, 10), mod(2 + k, 12)));
+  const dayIndex = (y, m, d) => mod(Date.UTC(y, m - 1, d) / DAY + 17, 60);          // 1970-01-01 = 신사(17)
+  function god(day, stem) {
+    const rel = mod((stem >> 1) - (day >> 1), 5);
+    return GODS[rel][day % 2 === stem % 2 ? 0 : 1];
+  }
+  const branchGod = (day, b) => god(day, BRANCH_MAIN[b]);
+
+  /* 시각 -> 일주와 시주 */
+  function dayHour(clockMs, zi) {
+    const t = new Date(clockMs), h = t.getUTCHours();
+    const base = dayIndex(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+    const next = h >= 23 ? 1 : 0, hb = Math.floor(((h + 1) % 24) / 2);
+    const hourDay = mod(base + next, 10);
+    return { day: pillar(base + (zi === '00' ? 0 : next)), hour: pillar(idx60(mod((hourDay % 5) * 2 + hb, 10), hb)) };
+  }
+
+  /*
+   * p = { sex:'M'|'F', y, m, d, hh, mm, unknown, tz, lon, corr:'lmt'|'true'|'none', zi:'23'|'00' }  (양력)
+   */
+  function calc(p) {
+    const corr = p.corr || 'lmt', zi = p.zi || '23';
+    const local = Date.UTC(p.y, p.m - 1, p.d, p.unknown ? 12 : p.hh, p.unknown ? 0 : p.mm);
+    const utc = toUtc(local, p.tz), dst = dstMin(p.tz, utc);
+    const clock = { none: local - dst * MIN, lmt: utc + p.lon * 4 * MIN };
+    clock.true = clock.lmt + eqTime(utc) * MIN;
+    const used = p.unknown ? local : clock[corr];
+    const lon = sunLon(utc), k = Math.floor(mod(lon - 315, 360) / 30);
+    const gy = new Date(utc).getUTCFullYear(), gm = new Date(utc).getUTCMonth() + 1;
+    const sy = gm <= 2 && lon >= 255 && lon < 315 ? gy - 1 : gy;
+    const yp = yearPillar(sy), mp = monthPillar(yp.s, k), dh = dayHour(used, zi);
+    const ps = [
+      { key: 'hour', label: '시주', p: p.unknown ? null : dh.hour },
+      { key: 'day', label: '일주', p: dh.day },
+      { key: 'month', label: '월주', p: mp },
+      { key: 'year', label: '연주', p: yp }
+    ];
+    const me = dh.day.s, el = [0, 0, 0, 0, 0], yy = { yang: 0, yin: 0 };
+    ps.forEach(x => {
+      if (!x.p) return;
+      x.sg = x.key === 'day' ? '나' : god(me, x.p.s);
+      x.bg = branchGod(me, x.p.b);
+      x.se = x.p.s >> 1; x.be = BRANCH_EL[x.p.b];
+      x.hidden = HIDDEN[x.p.b].map(s => STEM_H[s]).join('');
+      el[x.se]++; el[x.be]++;
+      [x.p.s, BRANCH_MAIN[x.p.b]].forEach(s => { yy[s % 2 ? 'yin' : 'yang']++; });
+    });
+    /* 대운 */
+    const forward = (yp.s % 2 === 0) === (p.sex === 'M');
+    const prev = termTime(mod(315 + 30 * k, 360), utc - mod(lon - 315, 30) / 360 * YEAR);
+    const nextT = termTime(mod(345 + 30 * k, 360), utc + (30 - mod(lon - 315, 30)) / 360 * YEAR);
+    const span = (forward ? nextT - utc : utc - prev) / DAY / 3;                     // 3일 = 1년
+    const luck = [];
+    for (let i = 1; i <= 10; i++) {
+      const lp = pillar(mp.i + (forward ? i : -i)), from = utc + (span + (i - 1) * 10) * YEAR;
+      luck.push({ p: lp, from, to: from + 10 * YEAR, sg: god(me, lp.s), bg: branchGod(me, lp.b) });
+    }
+    /* 보정 방식마다 일주·시주가 달라지는지 */
+    const alt = {};
+    if (!p.unknown) ['lmt', 'true', 'none'].forEach(c => { const r = dayHour(clock[c], zi); alt[c] = { day: r.day.name, hour: r.hour.name, clock: clock[c] }; });
+    const near = Math.min(utc - prev, nextT - utc);
+    return { pillars: ps, me, el, yy, utc, used, clock, dst, corr, alt, sajuYear: sy, animal: ANIMAL[yp.b], forward, luckAge: Math.max(1, Math.round(span)), luck, termGap: near, prevTerm: { name: TERM[k], at: prev }, nextTerm: { name: TERM[(k + 1) % 12], at: nextT } };
+  }
+
+  /* 두 글자의 관계 */
+  function stemRel(a, b) { const d = Math.abs(a - b); return d === 5 ? '합' : d === 6 ? '충' : ''; }
+  function branchRel(a, b) {
+    if (Math.abs(a - b) === 6) return '충';
+    if (mod(a + b, 12) === 1) return '합';
+    if (a !== b && a % 4 === b % 4 && (a % 3 === 0 || b % 3 === 0)) return '반합';
+    const key = [a, b].sort((x, y) => x - y).join();
+    if (['2,5', '5,8', '1,10', '0,3', '4,4', '6,6', '9,9', '11,11'].indexOf(key) >= 0) return '형';
+    return '';
+  }
+  function relations(r, p) {
+    const out = [];
+    r.pillars.forEach(x => {
+      if (!x.p) return;
+      const a = stemRel(p.s, x.p.s), b = branchRel(p.b, x.p.b);
+      if (a) out.push({ key: x.key, part: 'stem', rel: a, with: STEM[x.p.s] });
+      if (b) out.push({ key: x.key, part: 'branch', rel: b, with: BRANCH[x.p.b] });
+    });
+    return out;
+  }
+  function yearLuck(r, y) {
+    const p = yearPillar(y);
+    return { y, p, sg: god(r.me, p.s), bg: branchGod(r.me, p.b), se: p.s >> 1, be: BRANCH_EL[p.b], rel: relations(r, p), from: monthStart(y, 0), to: monthStart(y + 1, 0) };
+  }
+  function monthLuck(r, y) {
+    const ys = yearPillar(y).s, out = [];
+    for (let k = 0; k < 12; k++) {
+      const p = monthPillar(ys, k);
+      out.push({ k, p, term: TERM[k], from: monthStart(y, k), sg: god(r.me, p.s), bg: branchGod(r.me, p.b), rel: relations(r, p) });
+    }
+    return out;
+  }
+  return { STEM, STEM_H, BRANCH, BRANCH_H, EL, BRANCH_EL, TERM, calc, yearLuck, monthLuck, yearPillar, dayIndex, pillar, lunarToSolar, lunarOf, sunLon, termTime, monthStart, eqTime, offsetMin, toUtc, relations, branchRel, stemRel, god };
+})();
+/* ===== SAJU ENGINE 끝 ===== */
+
+/* ===== 풀이 문구 ===== */
+const ME_TEXT = {
+  갑: ['큰 나무', '곧게 자라는 큰 나무에 빗대요. 목표가 서면 꾸준히 밀고 나가고, 앞장서는 일을 편하게 여겨요. 방향을 바꿔야 할 때는 시간이 조금 필요해요.'],
+  을: ['덩굴과 들풀', '덩굴과 들풀에 빗대요. 상황을 읽고 돌아가는 길을 잘 찾아요. 혼자 버티기보다 기댈 곳이 있을 때 더 잘 자라요.'],
+  병: ['한낮의 해', '한낮의 해에 빗대요. 밝고 솔직해서 주변 분위기를 끌어올려요. 감정이 얼굴에 잘 드러나고, 관심이 빨리 옮겨 갈 수 있어요.'],
+  정: ['등불', '촛불이나 등불에 빗대요. 가까운 사람을 세심하게 챙기고 한 가지에 오래 집중해요. 속으로 참다가 지칠 수 있어요.'],
+  무: ['큰 산', '큰 산에 빗대요. 쉽게 흔들리지 않아 주변이 믿고 기대요. 결정을 내리기까지 오래 걸릴 수 있어요.'],
+  기: ['논밭의 흙', '논밭의 흙에 빗대요. 사람과 일을 품어 키우는 재주가 있어요. 남의 일까지 떠안기 쉬우니 선을 그어 두면 편해요.'],
+  경: ['단단한 쇠', '다듬지 않은 쇠에 빗대요. 맺고 끊음이 분명하고 약속을 중요하게 여겨요. 말이 딱딱하게 들릴 때가 있어요.'],
+  신: ['다듬은 보석', '잘 다듬은 보석에 빗대요. 감각이 섬세하고 완성도를 챙겨요. 작은 흠도 오래 마음에 남을 수 있어요.'],
+  임: ['큰 강', '큰 강과 바다에 빗대요. 생각의 폭이 넓고 변화에 잘 적응해요. 벌여 놓은 일이 많아지면 마무리가 늦어질 수 있어요.'],
+  계: ['비와 이슬', '비와 이슬에 빗대요. 조용히 스며들듯 사람 마음을 잘 읽어요. 생각이 많아지면 혼자 걱정을 키우기 쉬워요.']
+};
+const GOD_TEXT = {
+  비견: { k: '내 힘과 동료', out: '스스로 정하고 움직일 일이 많아져요. 비슷한 위치의 사람과 함께하거나 겨루는 장면도 늘어요.', in: '내 방식을 지키고 싶은 마음이 커져요. 또래나 동료와 보내는 시간이 늘기 쉬워요.', go: '혼자 끌고 갈 일 하나를 정해 보세요.', mind: '함께 하는 일은 몫과 역할을 먼저 정해 두세요.', ten: '내 기준을 세우고 독립심을 키우는 시기로 봐요. 동료가 힘이 되기도 하고 경쟁자가 되기도 해요.', mo: '내 방식대로 밀고 가기 좋은 달' },
+  겁재: { k: '경쟁과 지출', out: '사람이 모이고 움직임이 커져요. 경쟁이 붙어 속도가 나지만, 돈이나 시간이 예상보다 더 나갈 수 있어요.', in: '주변 사람 일에 마음과 돈이 함께 쓰이기 쉬워요. 승부욕이 올라오는 만큼 쉬는 날도 챙겨야 해요.', go: '혼자 미루던 일을 사람들과 함께 시작해 보세요.', mind: '보증, 공동 투자, 큰 지출은 하루 더 두고 보세요.', ten: '사람 속에서 부딪히며 크는 시기로 봐요. 벌고 쓰는 폭이 함께 커지니 돈의 규칙을 세워 두면 좋아요.', mo: '사람도 지출도 늘기 쉬운 달' },
+  식신: { k: '꾸준한 결과물', out: '꾸준히 해 온 일이 눈에 보이는 결과로 나와요. 서두르지 않아도 손에 익은 일에서 성과가 나기 쉬워요.', in: '먹고 자고 즐기는 일상이 편안해져요. 취미나 솜씨를 키우기에도 좋은 흐름이에요.', go: '매일 조금씩 만드는 일을 하나 이어 가 보세요.', mind: '편한 쪽으로만 기울면 늘어질 수 있으니 마감을 정해 두세요.', ten: '재주를 갈고닦아 생활의 바탕을 만드는 시기로 봐요. 한 가지를 오래 하는 쪽이 유리해요.', mo: '손에 익은 일이 잘 풀리는 달' },
+  상관: { k: '표현과 변화', out: '말과 아이디어가 앞으로 나서요. 새 방식을 제안하기 좋지만, 규칙이나 윗사람과는 부딪히기 쉬워요.', in: '늘 하던 방식이 답답하게 느껴져 바꾸고 싶어져요. 감정 표현도 솔직해져요.', go: '글, 발표, 창작처럼 드러내는 일에 힘을 실어 보세요.', mind: '답답할 때는 바로 말하기보다 한 번 다듬고 말하세요.', ten: '틀을 벗어나 내 색을 드러내는 시기로 봐요. 재능이 보이는 만큼 말에서 생기는 오해를 조심해요.', mo: '말과 아이디어가 많아지는 달' },
+  편재: { k: '넓은 기회', out: '밖으로 움직일수록 기회가 보여요. 새로운 사람과 새로운 일을 만나는 장면이 늘어요.', in: '활동 범위가 넓어지고 돈이 들고 나는 폭이 커져요. 갑자기 잡히는 약속도 많아져요.', go: '가 보지 않은 곳, 해 보지 않은 일을 하나 골라 보세요.', mind: '들어온 돈은 쓸 돈과 남길 돈으로 바로 나눠 두세요.', ten: '활동 무대를 넓히는 시기로 봐요. 기회가 많은 만큼 고르는 눈이 중요해요.', mo: '바깥 활동이 늘어나는 달' },
+  정재: { k: '차곡차곡 쌓기', out: '노력한 만큼 차곡차곡 쌓여요. 계획을 세우고 지키는 일이 잘 맞아요.', in: '살림과 돈 관리가 안정돼요. 익숙한 일상을 가꾸는 데서 만족을 느끼기 쉬워요.', go: '저축이나 정리처럼 숫자로 확인되는 목표를 세워 보세요.', mind: '손해 보기 싫은 마음에 좋은 제안까지 놓치지 않는지 살펴보세요.', ten: '생활의 기반을 단단히 다지는 시기로 봐요. 크게 벌이기보다 지키고 늘리는 쪽이 맞아요.', mo: '계획대로 쌓아 가기 좋은 달' },
+  편관: { k: '책임과 도전', out: '맡는 일이 무거워지고 긴장감이 높아져요. 버거워 보여도 해내면 실력을 인정받기 쉬워요.', in: '일정이 빡빡해져 쉽게 지칠 수 있어요. 쉬는 시간을 먼저 잡아 두는 편이 좋아요.', go: '피하던 어려운 일 하나를 작게 쪼개 시작해 보세요.', mind: '다 떠안지 말고 거절할 일을 정해 두세요.', ten: '부담 속에서 단단해지는 시기로 봐요. 책임이 커지는 만큼 쉬는 규칙이 꼭 필요해요.', mo: '할 일이 몰리기 쉬운 달' },
+  정관: { k: '자리와 신뢰', out: '역할과 자리가 분명해져요. 규칙을 지키며 차근차근 하면 믿음을 얻어요.', in: '생활이 규칙적으로 잡혀요. 약속과 예의를 챙기는 만큼 관계도 안정돼요.', go: '자격, 평가, 계약처럼 형식이 필요한 일을 챙겨 보세요.', mind: '남의 눈을 너무 의식하면 답답해지니 내 기준도 함께 두세요.', ten: '사회에서 내 자리를 만들어 가는 시기로 봐요. 꾸준함과 신용이 가장 큰 힘이에요.', mo: '역할이 또렷해지는 달' },
+  편인: { k: '방향 다시 보기', out: '하던 일을 다른 눈으로 보게 돼요. 독특한 공부나 새로운 관점에 끌리기 쉬워요.', in: '혼자 생각하는 시간이 늘어요. 직감이 예민해지는 만큼 걱정도 많아질 수 있어요.', go: '오래 궁금했던 분야를 깊이 파 보세요.', mind: '생각만 하다 때를 놓치지 않게 시작하는 날을 정해 두세요.', ten: '남다른 시선과 전문성을 키우는 시기로 봐요. 혼자 깊어지는 시간과 사람을 만나는 시간을 함께 챙겨요.', mo: '생각이 깊어지는 달' },
+  정인: { k: '배움과 도움', out: '도와주는 사람과 배울 기회가 들어와요. 공부나 문서처럼 차분한 일이 잘 맞아요.', in: '마음을 기댈 곳이 생기고 생활이 안정돼요. 받은 도움을 내 것으로 정리하기 좋아요.', go: '배우고 싶던 것을 등록하거나 조언해 줄 사람을 찾아보세요.', mind: '도움에 익숙해져 결정을 미루지 않는지 살펴보세요.', ten: '배우고 보살핌을 받으며 속을 채우는 시기로 봐요. 이때 쌓은 지식이 오래가요.', mo: '배우고 정리하기 좋은 달' }
+};
+const EL_TEXT = {
+  목: { h: '木', mean: '시작하고 뻗어 가는 힘', many: '새로 시작하는 힘이 넉넉해요. 벌인 일을 마무리하는 습관을 곁들이면 좋아요.', none: '시작하는 힘은 밖에서 빌려 오면 좋아요. 함께 시작할 사람을 두거나 날짜를 먼저 정해 보세요.' },
+  화: { h: '火', mean: '드러내고 표현하는 힘', many: '표현하고 이끄는 힘이 넉넉해요. 달아오른 속도를 식히는 시간을 따로 두면 좋아요.', none: '드러내는 힘은 밖에서 빌려 오면 좋아요. 해낸 일을 말로 알리는 연습이 도움이 돼요.' },
+  토: { h: '土', mean: '중심을 잡고 이어 주는 힘', many: '버티고 중심을 잡는 힘이 넉넉해요. 생각이 굳지 않게 새로운 자극을 넣어 주면 좋아요.', none: '중심을 잡는 힘은 밖에서 빌려 오면 좋아요. 매일 같은 시간에 하는 일을 하나 만들어 보세요.' },
+  금: { h: '金', mean: '정리하고 결단하는 힘', many: '맺고 끊는 힘이 넉넉해요. 말과 기준을 조금 부드럽게 두면 좋아요.', none: '정리하고 끊는 힘은 밖에서 빌려 오면 좋아요. 끝내는 날과 버릴 기준을 미리 정해 보세요.' },
+  수: { h: '水', mean: '생각하고 흘려보내는 힘', many: '생각하고 적응하는 힘이 넉넉해요. 떠오른 생각을 적어 행동으로 옮기면 좋아요.', none: '쉬며 생각하는 힘은 밖에서 빌려 오면 좋아요. 혼자 있는 시간을 일정에 넣어 보세요.' }
+};
+const SEAT = { year: '집안과 넓은 사회', month: '일터와 생활 환경', day: '집과 가까운 관계', hour: '앞으로의 계획' };
+const SEAT_NAME = { year: '연', month: '월', day: '일', hour: '시' };
+const REL_TEXT = {
+  branch충: s => s + '에 변화가 생기기 쉬워요. 옮기거나 조정할 일이 있을 수 있으니 일정에 여유를 두세요.',
+  branch합: s => s + ' 쪽이 매끄럽게 이어져요. 함께 하는 일이나 약속이 잘 풀리기 쉬워요.',
+  branch반합: s => s + ' 쪽에 힘이 실려요. 이미 하던 일을 키우기 좋아요.',
+  branch형: s => s + '에서 손볼 일이 생겨요. 미뤄 둔 문제를 다듬는 기회로 보세요.',
+  me합: () => '나에게 손을 내미는 사람이나 제안이 들어오기 쉬워요. 마음이 끌려도 조건은 확인하세요.',
+  me충: () => '내 생각과 바깥 상황이 부딪히기 쉬워요. 급하게 맞서기보다 한 박자 쉬어 가세요.',
+  stem합: s => s + ' 쪽에서 손잡을 일이 생겨요.',
+  stem충: s => s + ' 쪽과 의견이 엇갈릴 수 있어요. 결론을 서두르지 않는 편이 좋아요.'
+};
+
+/* ===== 저장 : 피클 저장 기능으로 바꿀 곳은 여기뿐 ===== */
+const store = {
+  key: 'saju-note-people',
+  async load() { try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch (e) { return []; } },
+  async save(list) { try { localStorage.setItem(this.key, JSON.stringify(list)); return true; } catch (e) { return false; } }
+};
+/* ===== 저장 끝 ===== */
+
+const FIRST_YEAR = 2027;
+const PLACES = [
+  ['한국', 'Asia/Seoul', [['서울', 126.98], ['인천', 126.71], ['수원', 127.03], ['성남', 127.13], ['용인', 127.18], ['고양', 126.83], ['춘천', 127.73], ['원주', 127.95], ['강릉', 128.88], ['청주', 127.49], ['천안', 127.15], ['대전', 127.38], ['세종', 127.29], ['전주', 127.15], ['군산', 126.74], ['광주', 126.85], ['목포', 126.39], ['여수', 127.66], ['순천', 127.49], ['대구', 128.6], ['포항', 129.37], ['안동', 128.73], ['구미', 128.34], ['울산', 129.31], ['부산', 129.08], ['창원', 128.68], ['진주', 128.11], ['제주', 126.53]]],
+  ['미국·캐나다', '', [['뉴욕', -74.01, 'America/New_York'], ['보스턴', -71.06, 'America/New_York'], ['필라델피아', -75.17, 'America/New_York'], ['워싱턴 D.C.', -77.04, 'America/New_York'], ['애틀랜타', -84.39, 'America/New_York'], ['마이애미', -80.19, 'America/New_York'], ['시카고', -87.63, 'America/Chicago'], ['오스틴', -97.74, 'America/Chicago'], ['댈러스', -96.8, 'America/Chicago'], ['휴스턴', -95.37, 'America/Chicago'], ['덴버', -104.99, 'America/Denver'], ['피닉스', -112.07, 'America/Phoenix'], ['로스앤젤레스', -118.24, 'America/Los_Angeles'], ['샌디에이고', -117.16, 'America/Los_Angeles'], ['샌프란시스코', -122.42, 'America/Los_Angeles'], ['시애틀', -122.33, 'America/Los_Angeles'], ['호놀룰루', -157.86, 'Pacific/Honolulu'], ['토론토', -79.38, 'America/Toronto'], ['밴쿠버', -123.12, 'America/Vancouver']]],
+  ['아시아', '', [['도쿄', 139.69, 'Asia/Tokyo'], ['오사카', 135.5, 'Asia/Tokyo'], ['후쿠오카', 130.4, 'Asia/Tokyo'], ['베이징', 116.41, 'Asia/Shanghai'], ['상하이', 121.47, 'Asia/Shanghai'], ['홍콩', 114.17, 'Asia/Hong_Kong'], ['타이베이', 121.57, 'Asia/Taipei'], ['싱가포르', 103.82, 'Asia/Singapore'], ['하노이', 105.85, 'Asia/Bangkok'], ['호찌민', 106.63, 'Asia/Ho_Chi_Minh'], ['방콕', 100.5, 'Asia/Bangkok'], ['마닐라', 120.98, 'Asia/Manila'], ['자카르타', 106.85, 'Asia/Jakarta'], ['델리', 77.21, 'Asia/Kolkata']]],
+  ['유럽·오세아니아', '', [['런던', -0.13, 'Europe/London'], ['파리', 2.35, 'Europe/Paris'], ['베를린', 13.4, 'Europe/Berlin'], ['프랑크푸르트', 8.68, 'Europe/Berlin'], ['로마', 12.5, 'Europe/Rome'], ['마드리드', -3.7, 'Europe/Madrid'], ['시드니', 151.21, 'Australia/Sydney'], ['멜버른', 144.96, 'Australia/Melbourne'], ['오클랜드', 174.76, 'Pacific/Auckland']]]
+];
+const placeOf = {};
+PLACES.forEach(g => g[2].forEach(p => { placeOf[p[0]] = { name: p[0], lon: p[1], tz: p[2] || g[1] }; }));
+
+const st = { people: [], cur: null, view: 'chart', tab: 'year', open: {}, luckOpen: {}, months: {}, count: 10, edit: null, asking: false, savedOk: true, err: {} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const two = n => String(n).padStart(2, '0');
+const kst = ms => { const t = new Date(ms + 9 * 3600000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hm: two(t.getUTCHours()) + ':' + two(t.getUTCMinutes()) }; };
+const clockOf = ms => { const t = new Date(ms); return two(t.getUTCHours()) + ':' + two(t.getUTCMinutes()); };
+const person = () => st.people.find(p => p.id === st.cur) || null;
+
+/* 저장된 입력값 -> 계산용 양력 날짜 */
+function solarOf(p) { return p.cal === 'solar' ? { y: p.y, m: p.m, d: p.d } : Saju.lunarToSolar(p.y, p.m, p.d, p.cal === 'leap'); }
+const cache = {};
+function chartOf(p) {
+  const k = JSON.stringify(p);
+  if (!cache[k]) { const s = solarOf(p); cache[k] = Saju.calc({ sex: p.sex, y: s.y, m: s.m, d: s.d, hh: p.hh, mm: p.mm, unknown: p.unknown, tz: p.place.tz, lon: p.place.lon, corr: p.corr, zi: p.zi }); }
+  return cache[k];
+}
+
+/* ---- 풀이 조립 ---- */
+function relLines(rel) {
+  const g = {};
+  rel.slice().reverse().forEach(r => {
+    const k = (r.part === 'stem' && r.key === 'day' ? 'me' : r.part) + r.rel, x = g[k] = g[k] || { rel: r.rel, seats: [], names: [] };
+    x.seats.push(SEAT[r.key]);
+    x.names.push(SEAT_NAME[r.key] + (r.part === 'stem' ? '간 ' : '지 ') + r.with);
+  });
+  return Object.keys(REL_TEXT).filter(k => g[k]).map(k => ({ tag: wagwa(g[k].names.join(', ')) + ' ' + g[k].rel, text: REL_TEXT[k](g[k].seats.join(', ')) }));
+}
+function elementLine(r, l) {
+  const out = [];
+  [l.se, l.be].filter((e, i, a) => a.indexOf(e) === i).forEach(e => {
+    const n = Saju.EL[e], c = r.el[e];
+    if (c === 0) out.push('내 사주에 없던 ' + n + ' 기운이 들어와요. ' + EL_TEXT[n].mean + '을 써 볼 기회예요.');
+    else if (c === 1) out.push('적었던 ' + n + ' 기운이 채워져요. ' + EL_TEXT[n].mean + '이 자라기 쉬워요.');
+    else if (c >= 3) out.push('이미 많은 ' + n + ' 기운이 더해져요. 한쪽으로 쏠리지 않게 속도를 살펴보세요.');
+    else out.push(n + ' 기운이 알맞게 더해져요.');
+  });
+  return out.join(' ');
+}
+const godPair = l => l.sg === l.bg ? GOD_TEXT[l.sg].k : GOD_TEXT[l.sg].k + ', ' + GOD_TEXT[l.bg].k;
+const uniq = a => a.filter((x, i) => a.indexOf(x) === i);
+const hasEnd = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 > 0; };
+const iga = w => w + (hasEnd(w) ? '이' : '가');
+const wagwa = w => w + (hasEnd(w) ? '과' : '와');
+const ieyo = w => w + (hasEnd(w) ? '이에요' : '예요');
+
+/* ---- 화면 ---- */
+const glyphs = p => '<span class="pair" aria-hidden="true"><i class="el' + (p.s >> 1) + '">' + p.hanja[0] + '</i><i class="el' + Saju.BRANCH_EL[p.b] + '">' + p.hanja[1] + '</i></span>';
+function cell(x, stem) {
+  if (!x.p) return '<div class="cell elx"><span></span><span class="unknown">모름</span><span></span></div>';
+  const e = stem ? x.se : x.be, nm = x.p.name[stem ? 0 : 1], g = stem ? x.sg : x.bg;
+  return '<div class="cell el' + e + '" role="img" aria-label="' + x.label + (stem ? ' 천간 ' : ' 지지 ') + nm + ', ' + Saju.EL[e] + ', ' + g + '"><span class="god">' + g + '</span><span class="hanja">' + x.p.hanja[stem ? 0 : 1] + '</span><span class="read">' + nm + ' ' + Saju.EL[e] + '</span></div>';
+}
+function notes(p, r) {
+  const out = [], hour = r.pillars[0].p;
+  const s = solarOf(p), when = s.y + '년 ' + s.m + '월 ' + s.d + '일';
+  if (p.unknown) out.push(when + ', ' + esc(p.place.name) + '. 시각을 몰라 시주 없이 여섯 글자로 봤어요.');
+  else {
+    const c = clockOf(r.used), h = Saju.BRANCH[hour.b] + '시';
+    out.push(when + ' ' + two(p.hh) + ':' + two(p.mm) + ', ' + esc(p.place.name) + '. ' + (r.corr === 'none' ? (r.dst ? '서머타임 1시간을 빼면 ' + c + ', ' : '') + h + '예요.' : '태양 위치로 맞춘 시각은 ' + c + ', ' + h + '예요.'));
+    const other = r.corr === 'none' ? 'lmt' : 'none', a = r.alt[other], b = r.alt[r.corr];
+    if (a.hour !== b.hour || a.day !== b.day) {
+      const what = (a.day !== b.day ? '일주는 ' + a.day + ', ' : '') + '시주는 ' + a.hour;
+      out.push('<strong>시간 보정을 ' + (other === 'none' ? '안 하면 ' : '하면 ') + ieyo(what) + '.</strong> 전에 본 사주와 다르면 정보 고치기에서 보정 방식을 바꿔 보세요.');
+    }
+  }
+  if (r.sajuYear !== s.y) out.push('입춘 전에 태어나 ' + r.sajuYear + '년 ' + r.pillars[3].p.name + '년, ' + r.animal + '띠로 봐요.');
+  if (r.termGap < 2 * 3600000 || (p.unknown && r.termGap < 14 * 3600000)) {
+    const t = Math.abs(r.utc - r.prevTerm.at) < Math.abs(r.nextTerm.at - r.utc) ? r.prevTerm : r.nextTerm, k = kst(t.at);
+    out.push('<strong>절기가 바뀌는 때와 가까워요.</strong> ' + t.name + '은 한국 시간으로 ' + k.m + '월 ' + k.d + '일 ' + k.hm + '이에요. 태어난 시각이 정확한지 확인해 보세요.');
+  }
+  return out;
+}
+function yearBody(r, l) {
+  const a = GOD_TEXT[l.sg], b = GOD_TEXT[l.bg], f = kst(l.from), t = kst(l.to), rel = relLines(l.rel);
+  let h = '<p class="when">' + f.y + '년 ' + f.m + '월 ' + f.d + '일부터 ' + t.y + '년 ' + t.m + '월 ' + t.d + '일까지, 입춘 기준이에요.</p>';
+  h += '<h3>겉으로 보이는 흐름 <span>' + l.sg + '</span></h3><p>' + a.out + '</p>';
+  h += '<h3>생활에서 느끼는 흐름 <span>' + l.bg + '</span></h3><p>' + b.in + '</p>';
+  if (rel.length) h += '<h3>내 사주와 만나는 자리</h3><ul>' + rel.map(x => '<li><b>' + x.tag + '.</b> ' + x.text + '</li>').join('') + '</ul>';
+  h += '<h3>오행</h3><p>' + elementLine(r, l) + '</p>';
+  h += '<h3>해 볼 것</h3><ul>' + uniq([a.go, b.go]).map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  h += '<h3>챙길 것</h3><ul>' + uniq([a.mind, b.mind]).map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  const on = !!st.months[l.y];
+  h += '<button class="link" type="button" data-act="months" data-y="' + l.y + '" aria-expanded="' + on + '">' + (on ? '달마다 보기 접기' : '달마다 보기') + '</button>';
+  if (on) h += '<p class="when">날짜는 그 달의 기운이 시작하는 날이에요.</p><ol class="months">' + Saju.monthLuck(r, l.y).map(m => {
+    const d = kst(m.from), near = m.rel.filter(x => x.part === 'branch' && (x.key === 'day' || x.key === 'month')).map(x => SEAT_NAME[x.key] + '지와 ' + x.rel);
+    return '<li><span class="d">' + d.m + '월 ' + d.d + '일</span><b>' + m.p.name + '</b><span>' + GOD_TEXT[m.sg].mo + '<em>' + m.sg + ', ' + m.bg + (near.length ? '. ' + uniq(near).join(', ') : '') + '</em></span></li>';
+  }).join('') + '</ol>';
+  return h;
+}
+function yearTab(r) {
+  let h = '<ol class="rows">';
+  for (let y = FIRST_YEAR; y < FIRST_YEAR + st.count; y++) {
+    const l = Saju.yearLuck(r, y), on = !!st.open[y];
+    h += '<li><button class="head" type="button" data-act="year" data-y="' + y + '" aria-expanded="' + on + '"><span class="num">' + y + '</span><span class="mid"><b>' + l.p.name + '년</b><span>' + godPair(l) + '</span></span>' + glyphs(l.p) + '</button>' + (on ? '<div class="body">' + yearBody(r, l) + '</div>' : '') + '</li>';
+  }
+  return h + '</ol><button class="link more" type="button" data-act="more">10년 더 보기</button>';
+}
+function elTab(r) {
+  const chars = [[], [], [], [], []];
+  r.pillars.slice().reverse().forEach(x => { if (x.p) { chars[x.se].push(x.p.hanja[0]); chars[x.be].push(x.p.hanja[1]); } });
+  let h = '<ol class="els">' + Saju.EL.map((n, i) => '<li><span class="nm">' + n + '<span>' + EL_TEXT[n].h + '</span></span>' + (chars[i].length ? '<span class="set" aria-hidden="true">' + chars[i].map(c => '<i class="el' + i + '">' + c + '</i>').join('') + '</span>' : '<span class="none">없어요</span>') + '<span class="ct">' + r.el[i] + '</span></li>').join('') + '</ol>';
+  const many = Saju.EL.filter((n, i) => r.el[i] >= 3), none = Saju.EL.filter((n, i) => r.el[i] === 0);
+  h += '<div class="sub"><h2>오행으로 보는 나</h2><div class="list">';
+  many.forEach(n => { h += '<p><b>' + iga(n) + ' 많아요.</b> ' + EL_TEXT[n].many + '</p>'; });
+  none.forEach(n => { h += '<p><b>' + iga(n) + ' 없어요.</b> ' + EL_TEXT[n].none + '</p>'; });
+  if (!many.length && !none.length) h += '<p>다섯 기운이 고르게 있어요. 한쪽으로 크게 쏠리지 않는 편이에요.</p>';
+  else if (!none.length) h += '<p>빠진 기운 없이 다섯 가지가 모두 있어요.</p>';
+  h += '</div></div>';
+  const t = r.yy.yin + r.yy.yang;
+  h += '<div class="sub"><h2>음 ' + r.yy.yin + ', 양 ' + r.yy.yang + '</h2><div class="yy" aria-hidden="true">' + '<span class="in"></span>'.repeat(r.yy.yin) + '<span class="out"></span>'.repeat(r.yy.yang) + '</div><p>' + (r.yy.yin > r.yy.yang ? '음이 더 많아요. 안으로 모으고 살피는 쪽의 힘이 강하다고 봐요.' : r.yy.yin < r.yy.yang ? '양이 더 많아요. 밖으로 움직이며 푸는 쪽의 힘이 강하다고 봐요.' : '음과 양이 같아요. 모으는 힘과 움직이는 힘이 비슷하다고 봐요.') + '</p><p class="hint">지지는 속에 든 본기(本氣)를 기준으로 ' + t + '글자를 셌어요.</p></div>';
+  h += '<div class="sub"><h2>다섯 기운의 뜻</h2><div class="list">' + Saju.EL.map(n => '<p><b>' + n + '</b> ' + EL_TEXT[n].mean + '</p>').join('') + '</div></div>';
+  return h;
+}
+const luckOn = (i, cur) => { const v = st.luckOpen[st.cur + ':' + i]; return v === undefined ? cur : v; };
+function luckTab(r) {
+  const now = Date.now();
+  return '<ol class="rows luck">' + r.luck.map((l, i) => {
+    const f = kst(l.from), t = kst(l.to), cur = now >= l.from && now < l.to, on = luckOn(i, cur), age = Math.floor((l.from - r.utc) / 86400000 / 365.2422);
+    return '<li><button class="head" type="button" data-act="luck" data-i="' + i + '" aria-expanded="' + on + '"><span class="num">' + f.y + '<small>만 ' + age + '세부터</small></span><span class="mid"><b>' + l.p.name + (cur ? ' <span class="now">지금</span>' : '') + '</b><span>' + godPair(l) + '</span></span>' + glyphs(l.p) + '</button>' + (on ? '<div class="body"><p class="when">' + f.y + '년 ' + f.m + '월쯤부터 ' + t.y + '년 ' + t.m + '월쯤까지예요.</p><h3>앞쪽 5년에 두드러지는 흐름 <span>' + l.sg + '</span></h3><p>' + GOD_TEXT[l.sg].ten + '</p><h3>뒤쪽 5년에 두드러지는 흐름 <span>' + l.bg + '</span></h3><p>' + (l.bg === l.sg ? '앞쪽과 같은 흐름이 이어져요.' : GOD_TEXT[l.bg].ten) + '</p></div>' : '') + '</li>';
+  }).join('') + '</ol><p class="hint">대운수 ' + r.luckAge + ', ' + (r.forward ? '순행' : '역행') + '이에요. 10년마다 바뀌는 큰 흐름으로 봐요.</p>';
+}
+function chartView() {
+  const p = person();
+  let h = '<header class="top pad"><h1>사주 노트</h1><button class="link" type="button" data-act="add">사람 추가</button></header>';
+  h += '<nav class="people pad" aria-label="사람 고르기">' + st.people.map(x => '<button type="button" data-act="pick" data-id="' + x.id + '" aria-pressed="' + (x.id === st.cur) + '">' + esc(x.name) + '</button>').join('') + '</nav>';
+  const r = chartOf(p), me = Saju.STEM[r.me];
+  h += '<main><section class="pillars" aria-label="사주 네 기둥">' + r.pillars.map(x => '<div><p class="col-name">' + x.label + '</p>' + cell(x, true) + cell(x, false) + '</div>').join('') + '</section>';
+  h += '<div class="pad"><div class="me"><h2>' + me + Saju.EL[r.me >> 1] + ' 일간, ' + ME_TEXT[me][0] + '</h2><p>' + ME_TEXT[me][1] + '</p></div><div class="note">' + notes(p, r).map(x => '<p>' + x + '</p>').join('') + '</div>';
+  h += '<div class="tabs" role="tablist">' + [['year', '연도별 운세'], ['el', '음양오행'], ['luck', '10년 흐름']].map(t => '<button type="button" role="tab" data-act="tab" data-t="' + t[0] + '" aria-selected="' + (st.tab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
+  h += '<div role="tabpanel">' + (st.tab === 'year' ? yearTab(r) : st.tab === 'el' ? elTab(r) : luckTab(r)) + '</div>';
+  h += '<footer class="foot"><div class="acts"><button class="link" type="button" data-act="text">글로 보기</button><button class="link" type="button" data-act="edit">정보 고치기</button><button class="link danger" type="button" data-act="ask">지우기</button></div>';
+  if (st.asking) h += '<div class="confirm" role="alert"><p>' + esc(p.name) + '의 정보를 지울까요? 되돌릴 수 없어요.</p><div><button class="link danger" type="button" data-act="del">지우기</button><button class="link" type="button" data-act="keep">그대로 두기</button></div></div>';
+  h += '<div class="fine">' + (st.savedOk ? '' : '<p class="bad">저장하지 못했어요. 앱을 닫으면 지금 넣은 정보가 사라져요.</p>') + '<p' + (CHECK.bad.length ? ' class="bad"' : '') + '>' + (CHECK.bad.length ? '계산 점검 실패: ' + CHECK.bad.join(', ') : '계산 점검 ' + CHECK.n + '개를 모두 통과했어요.') + '</p><p>풀이는 전통 해석을 쉬운 말로 옮긴 참고용이에요. 건강, 돈, 법에 관한 결정은 전문가와 상의하세요.</p></div></footer></div></main>';
+  return h;
+}
+
+/* ---- 입력 ---- */
+const blank = () => ({ id: '', name: '', sex: '', cal: 'solar', y: '', m: '', d: '', hh: '', mm: '', unknown: false, place: { name: '서울' }, corr: 'lmt', zi: '23' });
+const radio = (name, val, cur, label) => '<label><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? ' checked' : '') + '>' + label + '</label>';
+const num = (name, v, unit, ph) => '<div class="unit"><input type="number" inputmode="numeric" name="' + name + '" value="' + esc(v) + '" placeholder="' + ph + '" aria-label="' + unit + '"><span aria-hidden="true">' + unit + '</span></div>';
+const errOf = k => st.err[k] ? '<p class="err" role="alert">' + st.err[k] + '</p>' : '';
+function formView() {
+  const p = st.edit, custom = !placeOf[p.place.name];
+  let h = '<div class="pad"><header class="top"><h1>사주 노트</h1>' + (st.people.length ? '<button class="link" type="button" data-act="cancel">닫기</button>' : '') + '</header>';
+  h += '<p class="form-title">' + (p.id ? '정보 고치기' : st.people.length ? '사람 추가' : '태어난 날과 시각을 넣으면 사주와 2027년부터의 운세를 보여 줘요') + '</p>';
+  h += '<form id="f" novalidate><div class="group"><label for="name">별명</label><input id="name" type="text" name="name" maxlength="12" autocomplete="off" value="' + esc(p.name) + '">' + errOf('name') + '<p class="hint">다른 사람은 실명 대신 별명을 권해요.</p></div>';
+  h += '<fieldset class="group"><legend>성별</legend><div class="pick">' + radio('sex', 'F', p.sex, '여자') + radio('sex', 'M', p.sex, '남자') + '</div>' + errOf('sex') + '<p class="hint">10년 흐름의 방향을 정할 때만 써요.</p></fieldset>';
+  h += '<fieldset class="group"><legend>태어난 날</legend><div class="pick" style="margin-bottom:8px">' + radio('cal', 'solar', p.cal, '양력') + (CHECK.lunar ? radio('cal', 'lunar', p.cal, '음력') + radio('cal', 'leap', p.cal, '음력 윤달') : '') + '</div><div class="trio">' + num('y', p.y, '년', '1990') + num('m', p.m, '월', '1') + num('d', p.d, '일', '1') + '</div>' + errOf('date') + '</fieldset>';
+  h += '<fieldset class="group"><legend>태어난 시각</legend><div class="duo" id="time"' + (p.unknown ? ' hidden' : '') + '>' + num('hh', p.hh, '시', '0~23') + num('mm', p.mm, '분', '0~59') + '</div>' + errOf('time') + '<label class="check"><input type="checkbox" name="unknown"' + (p.unknown ? ' checked' : '') + '>시각을 몰라요</label></fieldset>';
+  h += '<div class="group"><label for="place">태어난 곳</label><select id="place" name="place">' + PLACES.map(g => '<optgroup label="' + g[0] + '">' + g[2].map(x => '<option' + (x[0] === p.place.name ? ' selected' : '') + '>' + x[0] + '</option>').join('') + '</optgroup>').join('') + '<option value="__"' + (custom ? ' selected' : '') + '>목록에 없는 곳</option></select><p class="hint">태어난 곳의 현지 시각을 그대로 넣으세요. 시차와 서머타임은 앱이 계산해요.</p>';
+  h += '<div id="custom"' + (custom ? '' : ' hidden') + '><div class="duo" style="margin-top:8px"><div><input type="text" name="tz" inputmode="text" aria-label="시차" placeholder="시차 예: -6" value="' + (custom ? esc(p.place.tz) : '') + '"></div><div><input type="text" name="lon" inputmode="text" aria-label="경도" placeholder="경도 예: -97.7" value="' + (custom ? esc(p.place.lon) : '') + '"></div></div><p class="hint">세계 표준시와의 시차, 동경은 +, 서경은 -로 적어요. 서머타임이었다면 그 시차를 적어 주세요.</p></div>' + errOf('place') + '</div>';
+  h += '<details' + (p.corr !== 'lmt' || p.zi !== '23' ? ' open' : '') + '><summary>계산 방식 바꾸기</summary><fieldset class="group"><legend>시간 보정</legend><div class="pick">' + radio('corr', 'lmt', p.corr, '경도') + radio('corr', 'true', p.corr, '경도와 균시차') + radio('corr', 'none', p.corr, '안 함') + '</div><p class="hint">시계 시각을 태어난 곳의 태양 위치에 맞춰요. 서울은 32분쯤 빼요.</p></fieldset><fieldset class="group"><legend>하루가 바뀌는 때</legend><div class="pick">' + radio('zi', '23', p.zi, '밤 11시') + radio('zi', '00', p.zi, '자정') + '</div><p class="hint">밤 11시부터 자정 사이에 태어난 사람만 결과가 달라져요.</p></fieldset></details>';
+  h += '<button class="btn" type="submit">저장하고 보기</button></form><div style="height:36px"></div></div>';
+  return h;
+}
+function readForm() {
+  const f = $('#f'), v = n => (f.elements[n] ? f.elements[n].value : ''), p = st.edit, err = {};
+  const n = k => { const s = String(v(k)).trim(); return s === '' ? NaN : Number(s); };
+  p.name = v('name').trim(); p.sex = v('sex'); p.cal = v('cal') || 'solar'; p.unknown = f.elements.unknown.checked; p.corr = v('corr') || 'lmt'; p.zi = v('zi') || '23';
+  ['y', 'm', 'd', 'hh', 'mm'].forEach(k => { const x = n(k); p[k] = Number.isNaN(x) ? '' : x; });
+  if (!p.name) err.name = '별명을 적어 주세요.';
+  if (!p.sex) err.sex = '여자와 남자 중 하나를 골라 주세요.';
+  if (!(p.y >= 1900 && p.y <= 2100)) err.date = '연도는 1900부터 2100 사이로 적어 주세요.';
+  else if (p.cal === 'solar') { const t = new Date(Date.UTC(p.y, p.m - 1, p.d)); if (!p.m || !p.d || t.getUTCMonth() + 1 !== p.m || t.getUTCDate() !== p.d) err.date = '달력에 없는 날짜예요. 월과 일을 확인해 주세요.'; }
+  else if (!p.m || !p.d || !Saju.lunarToSolar(p.y, p.m, p.d, p.cal === 'leap')) err.date = p.cal === 'leap' ? '그해에는 그 윤달 날짜가 없어요. 음력으로 바꿔 보세요.' : '음력 달력에 없는 날짜예요. 월과 일을 확인해 주세요.';
+  if (!p.unknown && !(p.hh !== '' && p.mm !== '' && p.hh >= 0 && p.hh <= 23 && p.mm >= 0 && p.mm <= 59 && p.hh % 1 === 0 && p.mm % 1 === 0)) err.time = '시는 0부터 23, 분은 0부터 59로 적어 주세요. 오후 3시는 15시예요.';
+  if (v('place') === '__') {
+    const tz = Number(v('tz').replace(/[−–]/g, '-')), lon = Number(v('lon').replace(/[−–]/g, '-'));
+    p.place = { name: '직접 입력', tz: v('tz').trim() === '' ? '' : tz, lon: v('lon').trim() === '' ? '' : lon };
+    if (v('tz').trim() === '' || v('lon').trim() === '' || !(Math.abs(tz) <= 14) || !(Math.abs(lon) <= 180)) err.place = '시차는 -14부터 14, 경도는 -180부터 180 사이의 숫자로 적어 주세요.';
+  } else p.place = Object.assign({}, placeOf[v('place')]);
+  st.err = err;
+  return !Object.keys(err).length;
+}
+
+/* ---- 글로 보기 ---- */
+function plainText() {
+  const p = person(), r = chartOf(p), L = [], strip = s => s.replace(/<[^>]+>/g, '');
+  L.push('[' + p.name + '의 사주]');
+  L.push(r.pillars.slice().reverse().map(x => x.label + ' ' + (x.p ? x.p.name + '(' + x.p.hanja + ')' : '모름')).join(', '));
+  notes(p, r).forEach(x => L.push(strip(x)));
+  L.push('일간: ' + Saju.STEM[r.me] + Saju.EL[r.me >> 1] + '. ' + ME_TEXT[Saju.STEM[r.me]][1]);
+  L.push('오행: ' + Saju.EL.map((e, i) => e + ' ' + r.el[i]).join(', ') + ' / 음 ' + r.yy.yin + ', 양 ' + r.yy.yang, '');
+  L.push('[10년 흐름] 대운수 ' + r.luckAge + ', ' + (r.forward ? '순행' : '역행'));
+  r.luck.forEach(l => { const f = kst(l.from); L.push(f.y + '.' + two(f.m) + '부터 ' + l.p.name + ' (' + l.sg + ', ' + l.bg + ')'); });
+  L.push('', '[연도별 운세]');
+  for (let y = FIRST_YEAR; y < FIRST_YEAR + st.count; y++) {
+    const l = Saju.yearLuck(r, y), a = GOD_TEXT[l.sg], b = GOD_TEXT[l.bg];
+    L.push(y + ' ' + l.p.name + '년 (' + l.sg + ', ' + l.bg + '): ' + godPair(l));
+    L.push('- ' + a.out, '- ' + b.in);
+    relLines(l.rel).forEach(x => L.push('- ' + x.tag + ': ' + x.text));
+    L.push('- ' + elementLine(r, l), '');
+  }
+  L.push('전통 해석을 쉬운 말로 옮긴 참고용 풀이예요.');
+  return L.join('\n');
+}
+function textView() {
+  return '<div class="pad"><header class="top"><h1>글로 보기</h1><button class="link" type="button" data-act="back">닫기</button></header><p class="hint">글을 길게 눌러 복사하세요. 더 자세한 풀이가 궁금하면 이 글을 채팅에 붙여 물어보면 돼요.</p><textarea id="t" readonly aria-label="사주 풀이 글">' + esc(plainText()) + '</textarea><button class="btn" type="button" data-act="copy" style="margin-top:12px">모두 고르고 복사</button><p class="hint" id="copied" role="status"></p><div style="height:36px"></div></div>';
+}
+
+/* ---- 계산 점검: 공개된 기준값과 맞는지 앱을 열 때마다 확인 ---- */
+const CHECK = (function () {
+  const bad = [], t = (name, ok) => { n++; if (!ok) bad.push(name); };
+  let n = 0;
+  const day = (y, m, d, w) => t(y + '-' + m + '-' + d + ' 일진', Saju.pillar(Saju.dayIndex(y, m, d)).name === w);
+  const near = (lon, iso, name) => t(name, Math.abs(Saju.termTime(lon, Date.parse(iso) + 3 * 86400000) - Date.parse(iso)) < 120000);
+  const four = (name, o, w) => t(name, Saju.calc(o).pillars.slice().reverse().map(x => x.p.name).join(' ') === w);
+  let lunar = false;
+  try {
+    day(1900, 1, 1, '갑술'); day(1949, 10, 1, '갑자'); day(2000, 1, 1, '무오'); day(2024, 1, 1, '갑자'); day(2027, 2, 4, '갑인');
+    near(315, '2027-02-04T01:46:00Z', '2027 입춘 시각'); near(180, '2027-09-23T06:02:00Z', '2027 추분 시각');
+    four('입춘 직전', { sex: 'M', y: 2024, m: 2, d: 4, hh: 17, mm: 0, tz: 'Asia/Seoul', lon: 126.98 }, '계묘 을축 무술 경신');
+    four('입춘 직후', { sex: 'M', y: 2024, m: 2, d: 4, hh: 18, mm: 0, tz: 'Asia/Seoul', lon: 126.98 }, '갑진 병인 무술 신유');
+    four('서머타임', { sex: 'M', y: 1988, m: 7, d: 1, hh: 0, mm: 30, tz: 'Asia/Seoul', lon: 126.98 }, '무진 무오 병진 기해');
+    four('해외 출생', { sex: 'F', y: 2000, m: 7, d: 1, hh: 12, mm: 0, tz: 'America/New_York', lon: -74.01 }, '경진 임오 경신 임오');
+  } catch (e) { bad.push('계산 오류'); }
+  try { const a = Saju.lunarToSolar(2027, 1, 1, false), b = Saju.lunarToSolar(2023, 2, 1, true); lunar = a.m === 2 && a.d === 7 && b.m === 3 && b.d === 22; } catch (e) { lunar = false; }
+  t('음력 변환', lunar);
+  return { n, bad, lunar };
+})();
+
+/* ---- 움직임 ---- */
+function render(focus) {
+  const y = window.scrollY;
+  document.getElementById('app').innerHTML = '<div class="wrap">' + (st.view === 'form' ? formView() : st.view === 'text' ? textView() : chartView()) + '</div>';
+  if (focus === 'top') window.scrollTo(0, 0); else window.scrollTo(0, y);
+  if (focus && focus !== 'top') { const el = $(focus); if (el) el.focus({ preventScroll: true }); }
+}
+async function keep() { st.savedOk = await store.save(st.people); }
+function openForm(p) { st.edit = p ? JSON.parse(JSON.stringify(p)) : blank(); st.err = {}; st.view = 'form'; render('top'); }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act, y = b.dataset.y;
+  if (a === 'add') return openForm(null);
+  if (a === 'edit') return openForm(person());
+  if (a === 'cancel' || a === 'back') { st.view = 'chart'; return render('top'); }
+  if (a === 'pick') { st.cur = b.dataset.id; st.asking = false; return render('[data-id="' + st.cur + '"]'); }
+  if (a === 'tab') { st.tab = b.dataset.t; return render('[data-t="' + st.tab + '"]'); }
+  if (a === 'year') { st.open[y] = !st.open[y]; return render('[data-act=year][data-y="' + y + '"]'); }
+  if (a === 'months') { st.months[y] = !st.months[y]; return render('[data-act=months][data-y="' + y + '"]'); }
+  if (a === 'luck') { const i = b.dataset.i; st.luckOpen[st.cur + ':' + i] = b.getAttribute('aria-expanded') !== 'true'; return render('[data-act=luck][data-i="' + i + '"]'); }
+  if (a === 'more') { st.count += 10; return render('[data-act=year][data-y="' + (FIRST_YEAR + st.count - 10) + '"]'); }
+  if (a === 'ask') { st.asking = true; return render('[data-act=keep]'); }
+  if (a === 'keep') { st.asking = false; return render('[data-act=ask]'); }
+  if (a === 'del') { st.people = st.people.filter(p => p.id !== st.cur); st.asking = false; st.cur = st.people.length ? st.people[0].id : null; await keep(); return st.people.length ? render('top') : openForm(null); }
+  if (a === 'text') { st.view = 'text'; return render('top'); }
+  if (a === 'copy') {
+    const t = $('#t'); t.focus(); t.setSelectionRange(0, t.value.length);
+    let ok = false;
+    try { await navigator.clipboard.writeText(t.value); ok = true; } catch (x) { try { ok = document.execCommand('copy'); } catch (z) { ok = false; } }
+    $('#copied').textContent = ok ? '복사했어요.' : '모두 골라 두었어요. 글을 길게 눌러 복사를 고르세요.';
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.name === 'unknown') $('#time').hidden = e.target.checked;
+  if (e.target.name === 'place') $('#custom').hidden = e.target.value !== '__';
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!readForm()) { render(); const el = $('.err'); if (el) el.scrollIntoView({ block: 'center' }); return; }
+  const p = st.edit;
+  if (p.id) st.people = st.people.map(x => x.id === p.id ? p : x);
+  else { p.id = 'p' + Date.now().toString(36); st.people.push(p); }
+  st.cur = p.id; st.view = 'chart'; st.tab = 'year';
+  await keep();
+  render('top');
+});
+(async function start() {
+  st.people = (await store.load()).filter(p => p && p.id);
+  st.open[Math.max(FIRST_YEAR, kst(Date.now()).y)] = true;
+  if (st.people.length) { st.cur = st.people[0].id; render('top'); } else openForm(null);
+})();
+</script>
+</body>
+</html>
