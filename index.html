@@ -56,7 +56,7 @@ button{background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit
 .tools{display:flex;align-items:flex-end;gap:18px}
 select.lang{text-align:right;text-align-last:right;width:auto;min-height:44px;padding:0 18px 0 0;border:0;background-color:transparent;font-weight:600;background-position:right 5px center,right 0 center;background-size:5px 5px}
 .langBox{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.langLabel{font-size:11px;line-height:1.3;font-weight:600;color:var(--soft);padding-right:18px;white-space:nowrap}
+.langLabel{font-size:12px;line-height:1.3;font-weight:600;color:var(--soft);padding-right:18px;white-space:nowrap}
 select.lang:focus-visible{outline-offset:-2px}
 .people{display:flex;gap:20px;overflow-x:auto;padding-top:6px;padding-bottom:12px;scrollbar-width:none}
 .people::-webkit-scrollbar{display:none}
@@ -169,6 +169,38 @@ form,.btn.tight+.hint{margin-bottom:40px}
 .form-title{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.35;padding-top:14px}
 textarea{min-height:52vh;line-height:1.6;font-size:16px;margin-top:14px;resize:vertical}
 [hidden]{display:none!important}
+
+/* 맨 앞 요약 */
+.sum{padding-top:20px}
+.sumHead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sumHead h2{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.4}
+.sumHead .link{font-size:15px}
+.sum dl{margin-top:4px;border-top:1px solid var(--line)}
+.sum dl div{display:grid;grid-template-columns:122px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sum dt{font-size:15px;font-weight:700;line-height:1.6}
+.sum dd{line-height:1.6}
+.warn{color:var(--warn)}
+details.basis{margin-top:4px;border:0}
+.basis summary{min-height:44px;font-size:15px;font-weight:500;color:var(--soft)}
+.basis .note{padding-top:0;padding-bottom:8px}
+.mid .mi em{font-style:normal;font-weight:700;color:var(--warn)}
+.months em.warn{color:var(--warn);font-weight:600}
+.warnLine b{color:var(--warn)}
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none}
+
+/* 궁합 */
+.pairBody{padding-top:4px}
+.pairBody>h2{font-size:20px;font-weight:700;line-height:1.4;margin-top:20px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.duel p{font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{display:grid;grid-template-columns:repeat(4,1fr)}
+.mini i{display:grid;place-items:center;aspect-ratio:1/1.12;font-style:normal;font-family:var(--hanja);font-size:22px;line-height:1}
+
+/* 이미지로 저장 */
+.imgView .pick{margin-top:14px}
+#shot{display:block;width:100%;height:auto;margin:18px 0 40px;border:1px solid var(--line)}
 
 /* 언어별 글꼴과 줄바꿈 */
 html:lang(en) body{font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;word-break:normal;overflow-wrap:break-word;line-height:1.55}
@@ -455,7 +487,7 @@ const PLACES = [
 
 /* ===== 화면 글과 풀이 문구 (한국어, 영어, 일본어, 중국어) ===== */
 const hasEnd = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 > 0; };
-const iga = w => w + (hasEnd(w) ? '이' : '가'), wagwa = w => w + (hasEnd(w) ? '과' : '와'), ieyo = w => w + (hasEnd(w) ? '이에요' : '예요'), eunneun = w => w + (hasEnd(w) ? '은' : '는');
+const iga = w => w + (hasEnd(w) ? '이' : '가'), wagwa = w => w + (hasEnd(w) ? '과' : '와'), ieyo = w => w + (hasEnd(w) ? '이에요' : '예요'), eunneun = w => w + (hasEnd(w) ? '은' : '는'), eulleul = w => w + (hasEnd(w) ? '을' : '를');
 const HS = '甲乙丙丁戊己庚辛壬癸', HB = '子丑寅卯辰巳午未申酉戌亥';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const GOD_KEYS = ['비견', '겁재', '식신', '상관', '편재', '정재', '편관', '정관', '편인', '정인'];
@@ -739,7 +771,159 @@ const ZH = {
 const LANGS = { ko: KO, en: EN, ja: JA, zh: ZH };
 const LANG_LIST = ['ko', 'en', 'ja', 'zh'];
 
-/* ===== 저장 : 피클 저장 기능으로 바꿀 곳은 여기뿐 ===== */
+/* ===== 요약, 조심할 점, 궁합, 이미지 저장 문구 ===== */
+/* god 순서: 비견 겁재 식신 상관 편재 정재 편관 정관 편인 정인 / 일간 순서: 갑~계 / 오행 순서: 목화토금수 */
+function extend(P, x) {
+  GOD_KEYS.forEach((k, i) => { Object.assign(P.god[k], { plus: x.plus[i], minus: x.minus[i], care: x.care[i], pair: x.pair[i] }); });
+  Object.assign(P.rel, x.rel); Object.assign(P.u, x.u); Object.assign(P.u.tabs, x.tabs);
+  ['short', 'weak', 'manyCare', 'lackCare', 'heavy', 'shift', 'P'].forEach(k => { P[k] = x[k]; });
+}
+extend(KO, {
+  tabs: { pair: '궁합' },
+  short: ['목표를 정하면 끝까지 밀고 나가요.', '상황을 읽고 유연하게 길을 찾아요.', '밝고 솔직해서 분위기를 이끌어요.', '가까운 사람을 세심하게 챙겨요.', '흔들리지 않아 주변이 믿고 기대요.', '사람과 일을 품어 키워요.', '맺고 끊음이 분명하고 약속을 지켜요.', '감각이 섬세하고 완성도를 챙겨요.', '생각이 넓고 변화에 잘 적응해요.', '사람 마음을 조용히 잘 읽어요.'],
+  weak: ['굽히지 못해 혼자 부러지기 쉬워요. 원칙인지 고집인지 한 번 더 살펴보세요.', '눈치를 보다 결정을 미루고, 기댄 사람에게 휘둘리기 쉬워요.', '금방 달아올랐다가 식기 쉬워요. 말이 앞서고 마무리가 약해질 수 있어요.', '서운함을 속에 쌓아 두다 한꺼번에 터뜨리기 쉬워요.', '변화에 둔하고 결정이 늦어요. 고집스럽다는 말을 들을 수 있어요.', '거절을 못 해 남의 일까지 떠안고, 걱정이 많아 시작이 늦어요.', '말이 거칠게 나가 사람을 잃기 쉬워요. 이기려다 관계가 틀어질 수 있어요.', '예민하고 자존심이 세요. 작은 지적에도 오래 상처받을 수 있어요.', '벌이기만 하고 끝을 못 맺기 쉬워요. 속마음을 숨겨 오해를 사기도 해요.', '걱정이 꼬리를 물어 지치기 쉬워요. 남의 감정에도 쉽게 물들어요.'],
+  plus: ['내 힘으로 밀고 가는 일', '사람과 함께 움직이는 일', '꾸준히 해 온 일의 결실', '새로운 시도와 표현', '밖에서 만나는 기회', '차곡차곡 쌓는 돈과 일', '어려운 일을 해내는 힘', '인정과 자리', '깊은 공부와 새로운 관점', '도움과 배움'],
+  minus: ['고집과 몫 다툼', '새는 돈', '느슨함과 미루기', '말다툼과 규칙 위반', '즉흥적인 투자와 소비', '지나친 계산', '과로와 압박', '서류 실수와 평가 부담', '고립과 의심', '의존과 미루기'],
+  care: ['고집이 세져 남의 말을 흘려듣기 쉬워요. 동업이나 나눠 내는 돈에서 몫 때문에 틀어질 수 있어요.', '돈이 새기 쉬워요. 빌려준 돈, 보증, 충동적인 투자에서 손해를 볼 수 있어요. 남과 비교하다 무리수를 두기도 쉬워요.', '편안해서 느슨해져요. 먹고 쓰는 일이 늘고, 중요한 일을 미루다 마감에 쫓길 수 있어요.', '말 한마디로 관계가 틀어질 수 있어요. 윗사람, 계약, 규칙과 부딪히기 쉬우니 홧김에 그만두거나 불만을 글로 남기지 마세요.', '크게 벌이다 크게 잃을 수 있어요. 확인하지 않은 제안, 즉흥적인 소비, 겹친 약속을 조심하세요.', '손해를 따지다 사람이 멀어질 수 있어요. 안정만 찾다가 바꿔야 할 때를 놓치기도 쉬워요.', '일과 책임이 한꺼번에 몰리기 쉬워요. 날 선 사람을 만나거나 버티다가 지칠 수 있으니 무리한 일정부터 줄이세요.', '평가와 책임에 눌릴 수 있어요. 서류 실수, 늦은 약속, 작은 규칙 위반이 평소보다 크게 돌아와요.', '생각이 많아져 혼자 떨어지기 쉬워요. 의심이 커지고, 시작만 하다 흐지부지될 수 있어요.', '남에게 기대다 움직임이 느려져요. 준비만 하고 실행을 미루거나, 챙겨 주는 사람에게 서운해질 수 있어요.'],
+  pair: ['닮은 친구 같은 사람이에요. 말이 잘 통하지만, 둘 다 물러서지 않으면 사소한 일도 길어져요.', '자극을 주는 사람이에요. 함께 있으면 움직이게 되지만, 돈이나 비교하는 말에 마음이 상하기 쉬워요.', '마음이 풀리는 사람이에요. 챙겨 주고 싶어지지만, 주기만 하다 지칠 수 있어요.', '솔직해지게 하는 사람이에요. 재미있고 새롭지만, 말이 세게 나가 상처를 줄 수 있어요.', '함께 밖으로 나가고 싶은 사람이에요. 즐겁지만, 내 방식대로 끌고 가려 하기 쉬워요.', '지키고 돌보고 싶은 사람이에요. 현실적인 손발이 잘 맞지만, 상대에게는 간섭으로 느껴질 수 있어요.', '긴장하게 만드는 사람이에요. 나를 성장시키지만, 압박이 쌓이면 피하고 싶어져요.', '믿고 존중하게 되는 사람이에요. 생활을 바로잡아 주지만, 눈치를 보다 속마음을 숨길 수 있어요.', '생각하게 만드는 사람이에요. 깊은 이야기가 통하지만, 속을 몰라 답답할 때가 있어요.', '기대고 쉬게 해 주는 사람이에요. 마음이 편하지만, 받는 데 익숙해질 수 있어요.'],
+  manyCare: ['벌이기만 하고 끝을 못 맺기 쉬워요. 새 일을 시작하기 전에 하던 일 하나를 먼저 닫으세요.', '성급하고 욱하기 쉬워요. 중요한 답은 하루 묵혔다가 보내세요.', '고집이 세지고 움직임이 둔해져요. 익숙하다는 이유만으로 버티고 있지 않은지 살펴보세요.', '날카롭고 차갑게 보이기 쉬워요. 맞는 말도 상대가 들을 수 있게 다듬어 말하세요.', '생각이 꼬리를 물어 결정을 못 내리기 쉬워요. 고민할 시간을 정해 두세요.'],
+  lackCare: ['시작을 망설이다 때를 놓치기 쉬워요.', '속마음을 드러내지 않아 차갑다는 오해를 받기 쉬워요.', '중심이 흔들려 계획이 자주 바뀌기 쉬워요.', '끊어야 할 일을 끊지 못하고 질질 끌기 쉬워요.', '쉬지 않고 달리다 한꺼번에 지치기 쉬워요.'],
+  heavy: n => '이미 많은 ' + n + ' 기운이 더해져요.', shift: s => s + '의 변동',
+  rel: { branch충: s => s + '에서 변동이 커요. 이사, 이직, 계약처럼 되돌리기 어려운 결정은 서두르지 마세요.', branch형: s => s + '에서 마찰이 생기기 쉬워요. 미뤄 둔 문제가 드러날 수 있으니 먼저 정리해 두세요.', me충: () => '바깥 상황이 내 뜻과 반대로 움직이기 쉬워요. 정면으로 맞서면 힘만 빠져요.', stem충: s => s + ' 쪽 사람과 의견이 갈리기 쉬워요. 결론을 서두르지 마세요.' },
+  P: {
+    seat: { day: '가까이 지내는 생활', month: '일하는 방식과 생활 습관', year: '집안과 바깥 관계' },
+    rel: { 합: s => s + '에서는 자연스럽게 맞아요. 굳이 맞추지 않아도 호흡이 이어져요.', 반합: s => s + '에서는 같은 방향을 봐요. 함께 목표를 세우면 힘이 붙어요.', 충: s => s + '에서는 속도와 방식이 달라요. 한쪽이 서두르면 다른 쪽은 버티기 쉬워요.', 형: s => s + '에서는 작은 불만이 쌓이기 쉬워요. 고쳐 주려는 말이 잔소리로 들릴 수 있어요.', 같음: s => s + '에서는 성향이 닮았어요. 편하지만 같은 약점에서 함께 막힐 수 있어요.' },
+    tip: { 충: s => s + ' 문제는 그 자리에서 결론 내지 말고 하루 뒤에 다시 이야기하세요.', 형: s => s + '에서 불편한 점은 한 번에 하나만 말하세요.' },
+    stem: { 합: '일간끼리 합이 들어요. 처음부터 끌리기 쉽고 서로의 빈 곳을 알아봐요. 끌림에 가려 다른 점을 늦게 볼 수 있다는 것만 기억하세요.', 충: '일간끼리 충이 들어요. 생각의 방향이 반대라 토론이 다툼이 되기 쉬워요.' }, stemTip: '의견이 갈리면 누가 맞는지보다 무엇을 먼저 할지 정하세요.',
+    fill: (a, b, el, mean) => a + '에게 부족한 ' + el + ' 기운을 ' + iga(b) + ' 채워 줘요. ' + mean + '을 배울 수 있어요.',
+    lack: (el, mean) => '두 사람 모두 ' + el + ' 기운이 없어요. ' + mean + '이 필요할 때 함께 미루기 쉬워요.', lackTip: (el, mean) => mean + '이 필요한 일은 날짜와 담당을 정해 두세요.',
+    many: el => '두 사람 모두 ' + el + ' 기운이 많아요. 같은 쪽으로 쏠리면 말려 줄 사람이 없을 수 있어요.', manyTip: '큰 결정은 다른 사람의 의견을 한 번 들어 보세요.',
+    base: { gen: ['한쪽이 다른 쪽을 북돋는 사이라 도움을 주고받기 편해요.', '주는 쪽이 먼저 지치기 쉬워요. 받는 쪽이 알아채고 고맙다고 말해 주세요.'], ctl: ['서로 다른 힘이라 혼자서는 못 보던 점을 짚어 줘요.', '한쪽 기준으로 굳어지기 쉬워요. 정하는 사람이 늘 같지 않은지 살펴보세요.'], same: ['생각의 결이 비슷해서 긴 설명이 필요 없어요.', '둘 다 물러서지 않으면 다툼이 오래가요. 먼저 사과하는 순서를 정해 두세요.'] },
+    yy: { mix: '한 사람은 모으고 한 사람은 움직이는 편이라 음양의 균형이 맞아요.', yin: '둘 다 속으로 삭이는 편이에요. 먼저 말을 꺼내는 사람이 없을 수 있어요.', yang: '둘 다 밖으로 움직이는 편이에요. 쉬는 날과 지출을 챙기는 사람이 없을 수 있어요.' },
+    trine: (el, mean) => '두 사람의 글자가 모이면 ' + el + ' 기운의 삼합이 완성돼요. 함께할 때 ' + mean + '이 커져요.',
+    tips: ['고마운 점은 그날 말로 전하세요.', '돈과 집안일은 기준을 글로 적어 두세요.'],
+    head: { 합: '서로 끌리고 맞물리는 사이', 충: '생각이 팽팽하게 맞서는 사이', same: '닮아서 편하고, 닮아서 부딪히는 사이', gen: (x, y) => iga(x) + ' ' + eulleul(y) + ' 북돋아 주는 사이', ctl: '서로 다른 힘으로 균형을 잡는 사이' },
+    title: (a, b) => wagwa(a) + ' ' + b, to: (a, b) => a + '에게 ' + eunneun(b), count: (g, c) => '잘 맞는 점 ' + g + '개, 맞춰 갈 점 ' + c + '개',
+    pick: '누구와 볼까요?', need: '사람을 한 명 더 추가하면 두 사람의 궁합을 볼 수 있어요.', good: '잘 맞는 점', care: '부딪히기 쉬운 점', tipHead: '이렇게 해 보세요',
+    years: '함께 조심할 해', yearsNone: '앞으로 10년 안에 두 사람의 가까운 관계 자리와 크게 부딪히는 해는 없어요.', yearLine: (y, n) => y + '년은 ' + n + '의 가까운 관계 자리가 흔들리기 쉬워요.', goodYears: '함께 움직이기 좋은 해', yearName: y => y + '년',
+    fine: '궁합은 서로를 이해하는 참고로만 봐 주세요. 관계를 정하는 근거로 쓰지 마세요.'
+  },
+  u: {
+    sum: '한눈에 보기', sTrait: '강점', sWeak: '약점', sEl: '오행', sGood: y => y + '년 좋은 점', sCare: y => y + '년 조심할 점', sMonths: '조심할 달', sLuck: '10년 흐름', sLuckTo: y => y + '년까지', basis: '계산 기준',
+    careHead: '조심할 것', helpHead: '도움이 되는 것', tipHead: '이렇게 해 보세요', careShort: '조심', strong: '특히\u00A0주의', bornHead: '타고난 성향',
+    img: '이미지로 저장', imgKinds: ['요약', '연도별 운세', '궁합'], imgYear: '연도', imgBirth: '생년월일 넣기', imgBirthHint: '다른 사람에게 보낼 때는 빼는 편이 안전해요. 빼더라도 사주 글자로 태어난 날을 거꾸로 찾을 수 있으니 공개된 곳에는 올리지 마세요.', imgSave: '이미지 저장하기', imgHint: '그림을 길게 눌러 사진에 저장할 수도 있어요.', imgDone: '이미지를 내보냈어요.', imgManual: '여기서는 자동 저장이 막혀 있어요. 그림을 길게 눌러 저장하세요.', imgAlt: '저장할 이미지 미리보기'
+  }
+});
+extend(EN, {
+  tabs: { pair: 'Match', luck: 'Decades' },
+  short: ['Once you set a goal, you push it through to the end.', 'You read the situation and find a flexible way.', 'You are bright and open, and you set the mood.', 'You look after the people close to you with care.', 'You stay steady, so people rely on you.', 'You take people and projects in and help them grow.', 'You are clear about yes and no, and you keep promises.', 'You have a fine sense and care about finish.', 'You think broadly and adapt well to change.', 'You quietly read how people feel.'],
+  weak: ['You tend to break rather than bend. Check whether it is principle or stubbornness.', 'You can put off decisions while reading the room, and get swayed by whoever you lean on.', 'You heat up fast and cool down fast. Talk can run ahead, and endings can get weak.', 'You can store up hurt feelings and let them out all at once.', 'You can be slow to change and slow to decide. People may call you stubborn.', 'You find it hard to say no and end up with other people\'s work. Worry can delay your start.', 'Harsh words can cost you people. Trying to win can damage a relationship.', 'You are sensitive and proud. Even small criticism can hurt for a long time.', 'You can start many things and finish few. Hiding your real thoughts invites misunderstanding.', 'One worry can lead to the next and wear you out. You pick up other people\'s moods easily.'],
+  plus: ['things you push with your own strength', 'moving together with people', 'results from steady work', 'new attempts and expression', 'chances you meet outside', 'money and work that add up', 'getting hard things done', 'recognition and position', 'deep study and new viewpoints', 'help and learning'],
+  minus: ['stubbornness and fights over shares', 'money leaking out', 'slackness and delay', 'arguments and broken rules', 'impulsive investing and spending', 'over-calculating', 'overwork and pressure', 'paperwork mistakes and being judged', 'isolation and suspicion', 'dependence and delay'],
+  care: ['You can get stubborn and stop listening. Partnerships and shared costs can sour over who gets what.', 'Money leaks easily. Loans to others, guarantees and impulsive investments can end in a loss. Comparing yourself with others can push you into reckless moves.', 'Comfort makes you loose. Eating and spending go up, and important work can slip until the deadline chases you.', 'One remark can damage a relationship. You can clash with superiors, contracts and rules, so do not quit in anger or put complaints in writing.', 'Going big can mean losing big. Watch out for unchecked offers, impulsive spending and double-booked plans.', 'Counting every loss can push people away. Looking only for stability can make you miss the time to change.', 'Work and duties can pile up all at once. You may meet sharp-edged people or wear out from holding on, so cut the overloaded parts of your schedule first.', 'Reviews and duties can weigh on you. Paperwork mistakes, late arrivals and small rule breaks come back bigger than usual.', 'Too much thinking can cut you off from others. Suspicion grows, and things can fizzle out after the start.', 'Leaning on others slows you down. You may keep preparing without acting, or feel let down by the person who looks after you.'],
+  pair: ['Someone like you, almost a friend from the start. You understand each other, but if neither steps back, small things drag on.', 'Someone who stirs you up. You get moving together, but money and comparisons can hurt feelings.', 'Someone who lets you relax. You want to take care of them, but only giving can tire you out.', 'Someone who makes you speak frankly. It is fun and fresh, but words can come out too strong and hurt.', 'Someone you want to go out and do things with. It is enjoyable, but you may try to run everything your way.', 'Someone you want to protect and look after. You work well together on practical things, but it can feel like interference to them.', 'Someone who keeps you on your toes. They help you grow, but when pressure builds you want to get away.', 'Someone you trust and respect. They bring order to your life, but you may hide your feelings to stay on good terms.', 'Someone who makes you think. You can talk deeply, but at times it is frustrating not to know what they feel.', 'Someone you can lean on and rest with. You feel at ease, but you can get used to receiving.'],
+  manyCare: ['You can open many things and close few. Before starting something new, finish one thing.', 'You can be hasty and lose your temper. Hold an important reply for a day.', 'You can get stubborn and slow to move. Check whether you are staying only because it is familiar.', 'You can look sharp and cold. Even when you are right, say it in a way the other person can hear.', 'Thoughts can chase each other until you cannot decide. Set a limit on how long you think.'],
+  lackCare: ['You can hesitate at the start and miss the moment.', 'You may not show what you feel, so people can mistake you for cold.', 'Your center can waver, and plans can change often.', 'You can find it hard to cut things off and let them drag on.', 'You can run without rest and burn out all at once.'],
+  heavy: n => 'It adds to ' + n + ', which you already have plenty of.', shift: s => 'shifts in ' + s,
+  rel: { branch충: s => 'Expect big shifts in ' + s + '. Do not rush decisions that are hard to undo, such as moving, changing jobs or signing contracts.', branch형: s => 'Friction comes easily in ' + s + '. Problems you put off may surface, so sort them out first.', me충: () => 'Things outside may move against what you want. Meeting them head-on only drains you.', stem충: s => 'Opinions can split in ' + s + '. Do not rush to a conclusion.' },
+  P: {
+    seat: { day: 'life up close', month: 'ways of working and daily habits', year: 'family and outside circles' },
+    rel: { 합: s => 'You fit naturally in ' + s + '. The rhythm carries on without effort.', 반합: s => 'You look the same way in ' + s + '. A shared goal gives you strength.', 충: s => 'Your pace and style differ in ' + s + '. When one hurries, the other digs in.', 형: s => 'Small complaints can build up in ' + s + '. Advice can sound like nagging.', 같음: s => 'You are alike in ' + s + '. It is comfortable, but you can get stuck on the same weak point.' },
+    tip: { 충: s => 'Do not settle issues about ' + s + ' on the spot. Talk again a day later.', 형: s => 'When something about ' + s + ' bothers you, bring up one thing at a time.' },
+    stem: { 합: 'Your day stems combine. Attraction comes early, and you see what the other lacks. Just remember that the pull can hide your differences for a while.', 충: 'Your day stems clash. You think in opposite directions, so a debate can turn into a fight.' }, stemTip: 'When opinions split, decide what to do first instead of who is right.',
+    fill: (a, b, el, mean) => b + ' fills in the ' + el + ' that ' + a + ' lacks. ' + a + ' can learn ' + mean + '.',
+    lack: (el, mean) => 'Neither of you has ' + el + '. When you need ' + mean + ', you may both put it off.', lackTip: (el, mean) => 'For things that need ' + mean + ', set a date and a person in charge.',
+    many: el => 'You both have plenty of ' + el + '. If you lean the same way, there may be no one to stop you.', manyTip: 'Before a big decision, hear one outside opinion.',
+    base: { gen: ['One of you lifts the other, so giving and taking help comes easily.', 'The one who gives can tire first. The one who receives should notice and say thank you.'], ctl: ['You have different strengths, so each points out what the other cannot see alone.', 'Things can settle around one person\'s standard. Check that the same person is not always deciding.'], same: ['You think along similar lines, so long explanations are not needed.', 'If neither steps back, arguments last. Decide in advance who apologizes first.'] },
+    yy: { mix: 'One of you gathers in and the other moves out, so yin and yang balance.', yin: 'You both tend to keep things inside. There may be no one who speaks up first.', yang: 'You both tend to move outward. There may be no one watching rest days and spending.' },
+    trine: (el, mean) => 'Together your characters complete a three-way ' + el + ' combination. Side by side, ' + mean + ' grows.',
+    tips: ['Say thank you out loud on the same day.', 'Write down how you share money and chores.'],
+    head: { 합: 'Drawn to each other and locking together', 충: 'Facing each other with opposite ideas', same: 'Alike, which is both comfortable and difficult', gen: (x, y) => x + ' lifts ' + y + ' up', ctl: 'Two different forces finding a balance' },
+    title: (a, b) => a + ' and ' + b, to: (a, b) => 'What ' + b + ' is to ' + a, count: (g, c) => g + (g === 1 ? ' good point, ' : ' good points, ') + c + ' to work on',
+    pick: 'Compare with', need: 'Add one more person to compare two charts.', good: 'Where you fit', care: 'Where you clash', tipHead: 'Try this',
+    years: 'Years to be careful together', yearsNone: 'In the next 10 years, no year clashes strongly with the close-relationship seat of either of you.', yearLine: (y, n) => 'In ' + y + ', the close-relationship seat of ' + n + ' is easily shaken.', goodYears: 'Good years to move together', yearName: y => String(y),
+    fine: 'Use this only to understand each other. It is not a reason to decide a relationship.'
+  },
+  u: {
+    sum: 'At a glance', sTrait: 'Strength', sWeak: 'Weak point', sEl: 'Elements', sGood: y => 'Good in ' + y, sCare: y => 'Careful in ' + y, sMonths: 'Careful dates', sLuck: '10 years', sLuckTo: y => 'until ' + y, basis: 'How this was calculated',
+    careHead: 'Be careful', helpHead: 'What helps', tipHead: 'Try this', careShort: 'Careful', strong: 'most\u00A0careful', bornHead: 'Your nature',
+    img: 'Save as image', imgKinds: ['Summary', 'Year', 'Match'], imgYear: 'Year', imgBirth: 'Include the birth date', imgBirthHint: 'Safer to leave out when you send it to others. Even without it, the chart can be traced back to the birth date, so do not post it publicly.', imgSave: 'Save image', imgHint: 'You can also press and hold the picture to save it to Photos.', imgDone: 'Image exported.', imgManual: 'Automatic saving is blocked here. Press and hold the picture to save it.', imgAlt: 'Preview of the image to save'
+  }
+});
+extend(JA, {
+  tabs: { pair: '相性' },
+  short: ['目標を決めると最後までやり抜きます。', '状況を読み、しなやかに道を見つけます。', '明るく率直で、場の雰囲気を引っぱります。', '身近な人をこまやかに気づかいます。', '揺らがないので、周りから頼られます。', '人や物事を受け入れて育てます。', '白黒がはっきりしていて、約束を守ります。', '感覚が繊細で、仕上がりにこだわります。', '発想が広く、変化によくなじみます。', '人の気持ちを静かに読み取ります。'],
+  weak: ['曲げられず、一人で折れてしまいがちです。信念か意地かを見直しましょう。', '顔色をうかがって決断が遅れ、頼った相手に振り回されがちです。', '熱しやすく冷めやすいです。言葉が先走り、仕上げが弱くなることがあります。', '不満を心にため込み、一度に爆発させがちです。', '変化に鈍く、決断が遅れがちです。頑固だと言われることがあります。', '断れずに他人の分まで抱え、心配が多くて始めるのが遅れがちです。', 'きつい言葉で人が離れることがあります。勝とうとして関係を壊さないようにしましょう。', '敏感でプライドが高めです。小さな指摘でも長く傷つくことがあります。', '手を広げるだけで終わらせられないことがあります。本心を隠して誤解されがちです。', '心配が次々とつながり、疲れやすいです。他人の感情に染まりやすい面もあります。'],
+  plus: ['自分の力で進めること', '人と一緒に動くこと', '続けてきたことの実り', '新しい試みと表現', '外で出会う機会', '着実に積み上がるお金と仕事', '難しいことをやり遂げる力', '評価と立場', '深い学びと新しい視点', '助けと学び'],
+  minus: ['意地と取り分の争い', '出ていくお金', '気のゆるみと先延ばし', '口論とルール違反', '衝動的な投資と買い物', '損得の考えすぎ', '働きすぎとプレッシャー', '書類のミスと評価の重さ', '孤立と疑い', '依存と先延ばし'],
+  care: ['意地が強くなり、人の話を聞き流しがちです。共同経営や割り勘で、取り分をめぐってこじれることがあります。', 'お金が漏れやすいです。貸したお金、保証、衝動的な投資で損をすることがあります。人と比べて無理をしやすい面もあります。', '心地よさから気がゆるみます。食べたり使ったりが増え、大事なことを先延ばしにして締め切りに追われることがあります。', 'ひと言で関係がこじれることがあります。目上の人、契約、規則とぶつかりやすいので、勢いで辞めたり、不満を文章に残したりしないようにしましょう。', '大きく広げて大きく失うことがあります。確かめていない話、衝動買い、重なった予定に気をつけましょう。', '損得を考えすぎて人が離れることがあります。安定ばかり求めて、変えるべき時を逃しやすい面もあります。', '仕事と責任が一度に集まりやすいです。きつい相手に出会ったり、耐えすぎて疲れ切ったりすることがあるので、無理な予定から減らしましょう。', '評価と責任に押されることがあります。書類のミス、遅刻、小さなルール違反が、いつもより大きく返ってきます。', '考えすぎて一人で離れてしまいがちです。疑いが大きくなり、始めただけで立ち消えになることがあります。', '人に頼って動きが遅くなりがちです。準備ばかりで実行を先延ばしにしたり、世話をしてくれる人に不満を感じたりすることがあります。'],
+  pair: ['似た者同士の友人のような人です。話は通じますが、どちらも引かないと小さなことが長引きます。', '刺激をくれる人です。一緒にいると動き出せますが、お金や比べる言葉で気持ちが傷つきやすいです。', '心がほぐれる人です。世話を焼きたくなりますが、与えるばかりで疲れることがあります。', '率直にさせてくれる人です。楽しく新鮮ですが、言葉が強く出て傷つけることがあります。', '一緒に外へ出かけたくなる人です。楽しい反面、自分のやり方で引っぱろうとしがちです。', '守って世話をしたくなる人です。現実的な息は合いますが、相手には干渉に感じられることがあります。', '緊張感をくれる人です。成長させてくれますが、圧力がたまると避けたくなります。', '信頼し、尊重できる人です。生活を整えてくれますが、気をつかって本音を隠すことがあります。', '考えさせてくれる人です。深い話ができますが、気持ちが分からずもどかしい時があります。', '頼って休ませてくれる人です。心は楽ですが、受け取ることに慣れてしまうことがあります。'],
+  manyCare: ['始めるばかりで終わらせられないことがあります。新しいことの前に、一つ終わらせましょう。', 'せっかちでカッとなりやすいです。大事な返事は一日おいてから送りましょう。', '頑固になり、動きが鈍くなりがちです。慣れているという理由だけで続けていないか見直しましょう。', '鋭く冷たく見られがちです。正しいことでも、相手が受け取れる言い方にしましょう。', '考えが次々とつながり、決められなくなりがちです。悩む時間を決めておきましょう。'],
+  lackCare: ['始めるのをためらい、時機を逃しがちです。', '気持ちを表に出さず、冷たいと誤解されがちです。', '中心が揺らぎ、計画がよく変わりがちです。', '断ち切れず、ずるずる引きずりがちです。', '休まず走り続けて、一度に疲れが出がちです。'],
+  heavy: n => 'もともと多い' + n + 'の気がさらに加わります。', shift: s => s + 'の変動',
+  rel: { branch충: s => s + 'で変動が大きくなります。引っ越し、転職、契約など、戻しにくい決断は急がないようにしましょう。', branch형: s => s + 'で摩擦が起こりやすいです。後回しにした問題が表に出ることがあるので、先に片づけておきましょう。', me충: () => '周りの状況が思いと反対に動きやすいです。正面からぶつかると力を消耗するだけです。', stem충: s => s + 'で意見が分かれやすいです。結論を急がないようにしましょう。' },
+  P: {
+    seat: { day: '身近で過ごす暮らし', month: '仕事の進め方と生活習慣', year: '家族や外の人間関係' },
+    rel: { 합: s => s + 'は自然に合います。無理に合わせなくても呼吸が続きます。', 반합: s => s + 'で同じ方向を見ています。一緒に目標を立てると力になります。', 충: s => s + 'ではペースとやり方が違います。一方が急ぐと、もう一方は踏ん張りがちです。', 형: s => s + 'で小さな不満がたまりやすいです。直してあげたい言葉が小言に聞こえることがあります。', 같음: s => s + 'の傾向が似ています。楽ですが、同じ弱点で一緒に行き詰まることがあります。' },
+    tip: { 충: s => s + 'の問題はその場で決めず、一日おいてまた話しましょう。', 형: s => s + 'で気になることは、一度に一つだけ伝えましょう。' },
+    stem: { 합: '日干どうしが合になります。早くから惹かれやすく、お互いの足りないところに気づきます。惹かれる気持ちに隠れて、違いに気づくのが遅れることだけ覚えておきましょう。', 충: '日干どうしが冲になります。考えの向きが反対で、議論がけんかになりやすいです。' }, stemTip: '意見が分かれたら、誰が正しいかより、何を先にするかを決めましょう。',
+    fill: (a, b, el, mean) => a + 'に足りない' + el + 'の気を' + b + 'が補ってくれます。' + mean + 'を学べます。',
+    lack: (el, mean) => '二人とも' + el + 'の気がありません。' + mean + 'が必要な時に、一緒に先延ばしにしがちです。', lackTip: (el, mean) => mean + 'が必要なことは、日付と担当を決めておきましょう。',
+    many: el => '二人とも' + el + 'の気が多めです。同じほうへ偏ると、止める人がいないことがあります。', manyTip: '大きな決断の前に、ほかの人の意見を一度聞きましょう。',
+    base: { gen: ['一方がもう一方を後押しする関係なので、助け合いやすいです。', '与えるほうが先に疲れがちです。受け取るほうが気づいて、ありがとうと伝えましょう。'], ctl: ['違う力を持つので、一人では見えない点を教え合えます。', '一方の基準に固まりがちです。決める人がいつも同じになっていないか見直しましょう。'], same: ['考え方が似ているので、長い説明がいりません。', 'どちらも引かないと、けんかが長引きます。先に謝る順番を決めておきましょう。'] },
+    yy: { mix: '一人は集め、一人は動くタイプなので、陰陽のバランスが取れます。', yin: '二人とも心にしまい込みがちです。先に話し出す人がいないことがあります。', yang: '二人とも外へ動きがちです。休む日や出費を見る人がいないことがあります。' },
+    trine: (el, mean) => '二人の文字がそろうと' + el + 'の三合が完成します。一緒にいると' + mean + 'が大きくなります。',
+    tips: ['ありがとうは、その日のうちに言葉で伝えましょう。', 'お金と家事の基準は、書いて残しておきましょう。'],
+    head: { 합: '惹かれ合い、かみ合う二人', 충: '考えが張り合う二人', same: '似ているから楽で、似ているからぶつかる二人', gen: (x, y) => x + 'が' + y + 'を後押しする関係', ctl: '違う力でバランスを取る二人' },
+    title: (a, b) => a + 'と' + b, to: (a, b) => a + 'にとっての' + b, count: (g, c) => '合うところ' + g + '、すり合わせるところ' + c,
+    pick: '誰との相性を見ますか', need: 'もう一人追加すると、二人の相性を見られます。', good: '合うところ', care: 'ぶつかりやすいところ', tipHead: 'こうしてみましょう',
+    years: '一緒に気をつける年', yearsNone: 'この先10年、二人の親しい関係の場所と大きくぶつかる年はありません。', yearLine: (y, n) => y + '年は、' + n + 'の親しい関係の場所が揺れやすいです。', goodYears: '一緒に動くのによい年', yearName: y => y + '年',
+    fine: '相性は、お互いを理解するための参考として見てください。関係を決める根拠にはしないでください。'
+  },
+  u: {
+    sum: 'ひと目でわかるまとめ', sTrait: '強み', sWeak: '弱み', sEl: '五行', sGood: y => y + '年の良い点', sCare: y => y + '年の注意点', sMonths: '注意する時期', sLuck: '大運', sLuckTo: y => y + '年まで', basis: '計算の基準',
+    careHead: '注意すること', helpHead: '助けになること', tipHead: 'こうしてみましょう', careShort: '注意', strong: '特に注意', bornHead: '生まれ持った性質',
+    img: '画像で保存', imgKinds: ['まとめ', '年ごとの運勢', '相性'], imgYear: '年', imgBirth: '生年月日を入れる', imgBirthHint: 'ほかの人に送るときは、外すほうが安心です。外しても命式の文字から生まれた日をたどれるので、公開の場には載せないでください。', imgSave: '画像を保存', imgHint: '画像を長押しして写真に保存することもできます。', imgDone: '画像を書き出しました。', imgManual: 'ここでは自動保存ができません。画像を長押しして保存してください。', imgAlt: '保存する画像のプレビュー'
+  }
+});
+extend(ZH, {
+  tabs: { pair: '合盘' },
+  short: ['定下目标就会坚持到底。', '善于看清形势，灵活找到出路。', '开朗坦率，能带动气氛。', '细心照顾身边的人。', '沉稳不动摇，让人放心依靠。', '包容并培养人和事。', '干脆利落，说到做到。', '感觉细腻，讲究完成度。', '思路开阔，适应变化快。', '安静而敏锐地体察人心。'],
+  weak: ['不肯低头，容易自己硬撑到折断。想一想这是原则还是固执。', '看人脸色而拖延决定，也容易被依靠的人牵着走。', '来得快，去得也快。话容易说在前头，收尾可能变弱。', '容易把委屈憋在心里，一下子爆发。', '对变化反应慢，决定也慢。可能会被说固执。', '不会拒绝，常把别人的事也揽下来。担心太多，迟迟不开始。', '说话太冲容易失去人。一心想赢，可能伤了关系。', '敏感，自尊心强。小小的批评也可能难受很久。', '容易只顾着开头，收不了尾。隐藏真心话，容易招来误会。', '担心一个接一个，容易疲惫。也容易被别人的情绪影响。'],
+  plus: ['靠自己推进的事', '和人一起行动', '长期坚持的成果', '新的尝试和表达', '在外面遇到的机会', '一点点积累的钱和工作', '完成难事的能力', '认可和位置', '深入学习和新观点', '帮助和学习'],
+  minus: ['固执和利益之争', '漏财', '松懈和拖延', '争吵和违规', '冲动投资和消费', '过于计较', '过劳和压力', '文件失误和考核压力', '孤立和多疑', '依赖和拖延'],
+  care: ['容易变得固执，听不进别人的话。合伙或分摊费用时，可能因份额闹僵。', '钱容易漏出去。借出去的钱、担保、冲动投资都可能带来损失。和别人比较，也容易做出冒进的事。', '太舒服容易松懈。吃喝和花费会增加，重要的事一拖再拖，最后被截止日期追着跑。', '一句话就可能伤了关系。容易和上级、合同、规则起冲突，别一气之下辞职，也别把不满写成文字。', '摊子铺得大，损失也可能大。留意没核实的提议、冲动消费和重叠的约会。', '太计较得失，人可能会疏远。只求安稳，也容易错过该改变的时候。', '工作和责任容易一下子压过来。可能遇到强势的人，或硬撑到疲惫，先减掉过满的日程。', '考核和责任会带来压力。文件失误、迟到、小小的违规，后果会比平时大。', '想得太多，容易把自己隔离起来。疑心变重，事情可能开了头就不了了之。', '依赖别人，行动会变慢。可能只准备不执行，或对照顾你的人感到失望。'],
+  pair: ['像朋友一样相似的人。话很投机，但谁都不退让时，小事也会拖很久。', '能刺激你的人。在一起会有行动力，但钱和比较的话容易伤感情。', '让你放松的人。会想照顾对方，但一直付出可能会累。', '让你变得坦率的人。有趣又新鲜，但话说重了会伤人。', '想一起出门做点什么的人。很开心，但容易想让一切按自己的方式来。', '想守护和照顾的人。在现实事务上很合拍，但可能让对方觉得被干涉。', '让你紧张起来的人。能促使你成长，但压力积多了就想逃开。', '值得信任和尊重的人。能让生活更有秩序，但可能因顾虑而藏起真心话。', '让你思考的人。能聊得很深，但有时猜不透对方，会觉得憋闷。', '可以依靠、让你休息的人。心里踏实，但容易习惯于接受。'],
+  manyCare: ['容易只开头不收尾。开始新事之前，先了结一件旧事。', '容易急躁、发火。重要的回复放一天再发。', '容易固执、行动变慢。看看自己是不是只因为习惯才坚持。', '容易显得尖锐、冷淡。即使说得对，也换成对方听得进去的说法。', '想法一个接一个，容易做不了决定。给思考定个时限。'],
+  lackCare: ['开始时容易犹豫，错过时机。', '不表露心里话，容易被误会成冷淡。', '重心不稳，计划容易经常变。', '难以割舍，事情容易拖泥带水。', '不休息地往前冲，容易一下子累垮。'],
+  heavy: n => '本来就多的' + n + '气又增加了。', shift: s => s + '的变动',
+  rel: { branch충: s => s + '变动较大。搬家、换工作、签合同这类难以挽回的决定，不要着急。', branch형: s => s + '容易产生摩擦。拖着没解决的问题可能会冒出来，最好先处理好。', me충: () => '外部情况容易和你的想法相反。正面硬碰只会消耗力气。', stem충: s => '在' + s + '方面意见容易分歧。不要急着下结论。' },
+  P: {
+    seat: { day: '近距离的相处', month: '做事方式和生活习惯', year: '家人和外部关系' },
+    rel: { 합: s => s + '很自然地合拍。不用刻意迁就，节奏也能接上。', 반합: s => s + '朝着同一个方向。一起定目标会更有力量。', 충: s => s + '上的节奏和方式不同。一方着急，另一方就容易僵持。', 형: s => s + '上容易积累小小的不满。想帮对方改正的话，听起来可能像唠叨。', 같음: s => s + '上倾向相似。很舒服，但也可能一起卡在同一个弱点上。' },
+    tip: { 충: s => s + '的问题不要当场下结论，隔一天再谈。', 형: s => s + '上不舒服的地方，一次只说一件。' },
+    stem: { 합: '日干相合。一开始就容易互相吸引，也看得到对方缺少的部分。只要记得，吸引力可能会让你们晚一点才发现彼此的不同。', 충: '日干相冲。思考方向相反，讨论容易变成争吵。' }, stemTip: '意见不同时，先决定先做什么，而不是谁对谁错。',
+    fill: (a, b, el, mean) => b + '补上了' + a + '缺少的' + el + '气。可以学到' + mean + '。',
+    lack: (el, mean) => '两个人都缺' + el + '气。需要' + mean + '时，容易一起拖延。', lackTip: (el, mean) => '需要' + mean + '的事，先定好日期和负责人。',
+    many: el => '两个人的' + el + '气都偏多。往同一边倒时，可能没有人踩刹车。', manyTip: '做重大决定前，先听一听别人的意见。',
+    base: { gen: ['一方会给另一方助力，互相帮忙很自然。', '付出的一方容易先累。接受的一方要留意，并说声谢谢。'], ctl: ['力量不同，能指出彼此自己看不到的地方。', '容易固定成一方的标准。看看做决定的是不是总是同一个人。'], same: ['想法的脉络相近，不需要太多解释。', '谁都不退让时，争吵会拖很久。先说好由谁先道歉。'] },
+    yy: { mix: '一个人向内收，一个人向外动，阴阳正好平衡。', yin: '两个人都容易把话憋在心里。可能没有人先开口。', yang: '两个人都偏向往外跑。可能没有人留意休息和开支。' },
+    trine: (el, mean) => '两个人的字合在一起，就凑成' + el + '气的三合。在一起时，' + mean + '会变大。',
+    tips: ['感谢的话，当天就说出口。', '钱和家务的标准，写下来。'],
+    head: { 합: '互相吸引、彼此契合的两个人', 충: '想法针锋相对的两个人', same: '因相似而舒服，也因相似而碰撞的两个人', gen: (x, y) => x + '会给' + y + '助力', ctl: '用不同的力量取得平衡的两个人' },
+    title: (a, b) => a + '和' + b, to: (a, b) => b + '对' + a + '来说', count: (g, c) => '合得来' + g + '处，需要磨合' + c + '处',
+    pick: '想和谁一起看？', need: '再添加一个人，就能看两个人的合盘。', good: '合得来的地方', care: '容易冲突的地方', tipHead: '可以这样做',
+    years: '一起要小心的年份', yearsNone: '未来10年里，没有和你们亲密关系的位置强烈相冲的年份。', yearLine: (y, n) => y + '年，' + n + '的亲密关系容易动摇。', goodYears: '适合一起行动的年份', yearName: y => y + '年',
+    fine: '合盘只用来帮助彼此理解，请不要当作决定关系的依据。'
+  },
+  u: {
+    sum: '一眼看懂', sTrait: '优点', sWeak: '弱点', sEl: '五行', sGood: y => y + '年的优势', sCare: y => y + '年要小心', sMonths: '要小心的时段', sLuck: '大运', sLuckTo: y => '到' + y + '年', basis: '计算依据',
+    careHead: '要小心的事', helpHead: '有帮助的事', tipHead: '可以这样做', careShort: '小心', strong: '特别留意', bornHead: '天生的性格',
+    img: '保存为图片', imgKinds: ['要点', '流年运势', '合盘'], imgYear: '年份', imgBirth: '包含出生日期', imgBirthHint: '发给别人时，不放更安全。即使不放，也能从八字反推出生日期，所以不要发到公开的地方。', imgSave: '保存图片', imgHint: '也可以长按图片，保存到照片。', imgDone: '图片已导出。', imgManual: '这里无法自动保存。请长按图片保存。', imgAlt: '要保存的图片预览'
+  }
+});
+
+/* ===== 저장 : 피클 저장 기능으로 바꿀 곳 ===== */
 const store = {
   key: 'saju-note-people', langKey: 'saju-note-lang',
   async load() { try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch (e) { return []; } },
@@ -751,7 +935,7 @@ const store = {
 
 const FIRST_YEAR = 2027;
 let lang = 'ko', L = KO;
-const st = { people: [], cur: null, view: 'chart', tab: 'year', open: {}, luckOpen: {}, months: {}, count: 10, edit: null, asking: false, savedOk: true, err: {} };
+const st = { people: [], cur: null, view: 'chart', tab: 'year', open: {}, luckOpen: {}, months: {}, count: 10, edit: null, asking: false, savedOk: true, err: {}, pair: null, basis: {}, img: { kind: 'sum', year: FIRST_YEAR, birth: false }, blob: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const two = n => String(n).padStart(2, '0');
@@ -810,8 +994,11 @@ function chartOf(p) {
 }
 
 /* ---- 풀이 조립 ---- */
+const IDX = [0, 1, 2, 3, 4];
 const both = a => lang === 'en' && a.length > 1 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(L.join);
-const paren = s => L.gap ? ' (' + s + ')' : ' ' + s;
+const paren = s => L.gap ? ' (' + s + ')' : '（' + s + '）';
+const nowYear = () => Math.max(FIRST_YEAR, new Date().getFullYear());
+/* 두 글자의 관계를 문장으로. 충·형은 bad */
 function relLines(r, l) {
   const g = {}, at = {};
   r.pillars.forEach(x => { at[x.key] = x.p; });
@@ -820,32 +1007,110 @@ function relLines(r, l) {
     o.seats.push(L.seat[x.key]);
     o.list.push({ key: x.key, stem, i: stem ? at[x.key].s : at[x.key].b });
   });
-  return Object.keys(L.rel).filter(k => g[k]).map(k => ({ tag: L.relTag(g[k].rel, g[k].list), text: L.rel[k](both(g[k].seats)) }));
+  return Object.keys(L.rel).filter(k => g[k]).map(k => ({ bad: /충|형/.test(k), tag: L.relTag(g[k].rel, g[k].list), text: L.rel[k](both(g[k].seats)) }));
 }
-const elementLine = (r, l) => uniq([l.se, l.be]).map(e => L.elIn[Math.min(3, r.el[e])](L.el[e], L.mean[e])).join(L.gap);
 const keywords = l => cap(uniq([L.god[l.sg].k, L.god[l.bg].k]).join(L.join));
+/* 그해에 일지·월지·일간과 부딪히는 달 */
+function careMonths(r, y) {
+  const ms = Saju.monthLuck(r, y), out = [];
+  ms.forEach((m, i) => {
+    let s = 0;
+    m.rel.forEach(x => { if (x.rel === '충') s += x.part === 'branch' ? (x.key === 'day' ? 2 : x.key === 'month' ? 1.5 : 0) : x.key === 'day' ? 1 : 0; });
+    if (s >= 1.5) { const a = here(m.from), b = here((ms[i + 1] ? ms[i + 1].from : Saju.monthStart(y + 1, 0)) - 86400000); out.push(L.md(a.m, a.d) + { ko: '~', en: ' to ', ja: '〜', zh: '至' }[lang] + L.md(b.m, b.d) + (s >= 3 ? paren(L.u.strong) : '')); }
+  });
+  return out.join(L.join);
+}
+function yearInfo(r, y) {
+  const l = Saju.yearLuck(r, y), a = L.god[l.sg], b = L.god[l.bg], rel = relLines(r, l), u = L.u, els = uniq([l.se, l.be]), cm = careMonths(r, y);
+  const care = uniq([a.care, b.care]).map(text => ({ text })).concat(rel.filter(x => x.bad), els.filter(e => r.el[e] >= 3).map(e => ({ text: L.heavy(L.el[e]) + L.gap + L.manyCare[e] })));
+  if (cm) care.push({ tag: u.sMonths, text: cm });
+  return {
+    l, y, care, name: L.yearName(l.p), words: keywords(l), span: u.span(day(l.from), day(l.to)), plus: uniq([a.plus, b.plus]), minus: uniq([a.minus, b.minus]),
+    flows: [{ h: u.out, tag: a.name, text: a.out }, { h: u.in, tag: b.name, text: b.in }],
+    help: rel.filter(x => !x.bad).concat(els.filter(e => r.el[e] < 3).map(e => ({ text: L.elIn[r.el[e]](L.el[e], L.mean[e]) }))),
+    tips: uniq([a.go, b.go, a.mind, b.mind])
+  };
+}
+function luckInfo(r, l) {
+  const a = L.god[l.sg], b = L.god[l.bg], f = here(l.from), t = here(l.to), u = L.u;
+  return { span: u.luckSpan(L.ym(f.y, f.m), L.ym(t.y, t.m)), flows: [{ h: u.first, tag: a.name, text: a.ten }, { h: u.second, tag: b.name, text: l.bg === l.sg ? u.sameFlow : b.ten }], care: uniq([a.care, b.care]).map(text => ({ text })) };
+}
+/* 맨 앞 요약 */
+function summary(p) {
+  const r = chartOf(p), y = nowYear(), i = yearInfo(r, y), u = L.u, now = Date.now(), cur = r.luck.find(x => now >= x.from && now < x.to), cm = careMonths(r, y);
+  const el = IDX.filter(e => r.el[e] >= 3).map(e => L.manyHead(L.el[e])).concat(IDX.filter(e => r.el[e] === 0).map(e => L.lackHead(L.el[e]))).join(L.gap) || u.even;
+  const shake = uniq(i.l.rel.filter(x => x.rel === '충' && x.part === 'branch' && (x.key === 'day' || x.key === 'month')).map(x => L.shift(L.seat[x.key])));
+  const out = [{ k: u.sTrait, t: L.short[r.me] }, { k: u.sWeak, t: L.weak[r.me], bad: true }, { k: u.sEl, t: el }, { k: u.sGood(y), t: cap(i.plus.join(L.join)) }, { k: u.sCare(y), t: cap(i.minus.concat(shake).join(L.join)), bad: true }];
+  if (cm) out.push({ k: u.sMonths, t: cm, bad: true });
+  if (cur) out.push({ k: u.sLuck, t: keywords(cur) + paren(u.sLuckTo(here(cur.to).y)) });
+  return out;
+}
+/* 궁합 */
+const others = p => st.people.filter(x => x.id !== p.id);
+const partner = p => { const o = others(p); return o.find(x => x.id === st.pair) || o[0] || null; };
+function pairInfo(pa, pb) {
+  const a = chartOf(pa), b = chartOf(pb), q = L.P, good = [], care = [], tips = [], sr = Saju.stemRel(a.me, b.me), at = r => ({ day: r.pillars[1].p.b, month: r.pillars[2].p.b, year: r.pillars[3].p.b }), A = at(a), B = at(b);
+  if (sr === '합') good.push(q.stem.합);
+  if (sr === '충') { care.push(q.stem.충); tips.push(q.stemTip); }
+  ['day', 'month', 'year'].forEach(k => {
+    const rel = A[k] === B[k] ? '같음' : Saju.branchRel(A[k], B[k]);
+    if (!rel) return;
+    (rel === '충' || rel === '형' ? care : good).push(cap(q.rel[rel](q.seat[k])));
+    if (q.tip[rel]) tips.push(cap(q.tip[rel](q.seat[k])));
+  });
+  IDX.forEach(e => {
+    const x = a.el[e], y = b.el[e], n = L.el[e], m = L.mean[e];
+    if (!x && !y) { care.push(q.lack(n, m)); tips.push(cap(q.lackTip(n, m))); }
+    else if (!x && y >= 2) good.push(q.fill(pa.name, pb.name, n, m));
+    else if (!y && x >= 2) good.push(q.fill(pb.name, pa.name, n, m));
+    else if (x >= 3 && y >= 3) { care.push(q.many(n)); tips.push(q.manyTip); }
+  });
+  const ea = a.me >> 1, eb = b.me >> 1, years = [], nice = [], y0 = nowYear(), ab = (ea + 1) % 5 === eb, ba = (eb + 1) % 5 === ea, type = ea === eb ? 'same' : ab || ba ? 'gen' : 'ctl';
+  const head = sr ? q.head[sr] : type === 'gen' ? (ab ? q.head.gen(pa.name, pb.name) : q.head.gen(pb.name, pa.name)) : q.head[type];
+  good.push(q.base[type][0]); care.push(q.base[type][1]);
+  /* 두 사람의 지지가 모여야 완성되는 삼합: 수(신자진) 금(사유축) 화(인오술) 목(해묘미) */
+  const ja = a.pillars.filter(x => x.p).map(x => x.p.b), jb = b.pillars.filter(x => x.p).map(x => x.p.b);
+  [[4, [8, 0, 4]], [3, [5, 9, 1]], [1, [2, 6, 10]], [0, [11, 3, 7]]].forEach(t => { const has = j => t[1].every(x => j.includes(x)); if (!has(ja) && !has(jb) && has(ja.concat(jb))) good.push(q.trine(L.el[t[0]], L.mean[t[0]])); });
+  const lean = r => r.yy.yin - r.yy.yang, la = lean(a), lb = lean(b);
+  if (la * lb < 0) good.push(q.yy.mix); else if (la >= 2 && lb >= 2) care.push(q.yy.yin); else if (la <= -2 && lb <= -2) care.push(q.yy.yang);
+  for (let y = y0; y < y0 + 10; y++) {
+    const yb = Saju.yearPillar(y).b, hit = [[A.day, pa.name], [B.day, pb.name]].filter(x => Saju.branchRel(yb, x[0]) === '충').map(x => x[1]);
+    if (hit.length) years.push(q.yearLine(y, uniq(hit).join(L.join)));
+    if ([A.day, B.day].every(x => yb === x || /합/.test(Saju.branchRel(yb, x)))) nice.push(q.yearName(y));
+  }
+  const ga = L.god[Saju.god(a.me, b.me)], gb = L.god[Saju.god(b.me, a.me)];
+  return { title: q.title(pa.name, pb.name), head: cap(head), count: q.count(good.length, care.length), to: [{ h: q.to(pa.name, pb.name), tag: ga.name, text: ga.pair }, { h: q.to(pb.name, pa.name), tag: gb.name, text: gb.pair }], good, care, tips: uniq(tips).concat(q.tips).slice(0, 4), years: years.length ? years : [q.yearsNone], nice };
+}
 
 /* ---- 화면 ---- */
 const glyphs = p => '<span class="pair" aria-hidden="true"><i class="el' + (p.s >> 1) + '">' + p.hanja[0] + '</i><i class="el' + Saju.BRANCH_EL[p.b] + '">' + p.hanja[1] + '</i></span>';
 const langPick = () => '<div class="langBox"><span class="langLabel" aria-hidden="true">언어(Language)</span><select class="lang" data-ch="lang" aria-label="' + L.u.language + '">' + LANG_LIST.map(k => '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + LANGS[k].label + '</option>').join('') + '</select></div>';
 const topBar = (title, btn) => '<header class="top"><h1>' + title + '</h1><div class="tools">' + langPick() + btn + '</div></header>';
 const link = (act, text, more) => '<button class="link' + (act === 'ask' || act === 'del' ? ' danger' : '') + '" type="button" data-act="' + act + '"' + (more || '') + '>' + text + '</button>';
+const ul = a => '<ul>' + a.map(x => '<li>' + (x.tag ? '<b>' + x.tag + L.stop.trim() + '</b>' + L.gap : '') + esc(x.text === undefined ? x : x.text) + '</li>').join('') + '</ul>';
+const sect = (h, html, bad) => '<h3' + (bad ? ' class="warn"' : '') + '>' + h + '</h3>' + html;
+const flow = f => '<h3>' + esc(f.h) + ' <span>' + f.tag + '</span></h3><p>' + f.text + '</p>';
 function cell(x, stem) {
   if (!x.p) return '<div class="cell elx"><span></span><span class="unknown">' + L.unknown + '</span><span></span></div>';
   const e = stem ? x.se : x.be, read = stem ? L.readStem(x.p.s) : L.readBranch(x.p.b), g = stem && x.key === 'day' ? L.meTag : L.god[stem ? x.sg : x.bg].name;
   return '<div class="cell el' + e + '" role="img" aria-label="' + L.col[x.key] + ' ' + (stem ? L.u.stemWord : L.u.branchWord) + ' ' + read + ', ' + g + '"><span class="god">' + g + '</span><span class="hanja">' + x.p.hanja[stem ? 0 : 1] + '</span><span class="read">' + read + '</span></div>';
 }
+const nearTerm = (p, r) => r.termGap < 2 * 3600000 || (p.unknown && r.termGap < 14 * 3600000);
+function birthLine(p, r) {
+  const s = solarOf(p), when = L.date(s.y, s.m, s.d), place = placeOf(p.place).name;
+  return p.unknown ? L.u.noTime(when, place) : L.u.born(when, two(p.hh) + ':' + two(p.mm), place).trim();
+}
 function notes(p, r) {
-  const out = [], hour = r.pillars[0].p, s = solarOf(p), when = L.date(s.y, s.m, s.d), pl = placeOf(p.place), place = esc(pl.name);
-  if (p.unknown) out.push(L.u.noTime(when, place));
+  const out = [], hour = r.pillars[0].p, s = solarOf(p), pl = placeOf(p.place);
+  if (p.unknown) out.push(birthLine(p, r));
   else {
     const c = hmOf(r.used), h = L.hour(hour.b);
-    out.push(L.u.born(when, two(p.hh) + ':' + two(p.mm), place) + (r.corr !== 'none' ? L.u.adjusted(c, h) : r.dst ? L.u.dst(c, h) : L.u.plain(h)));
+    out.push(birthLine(p, r) + L.gap + (r.corr !== 'none' ? L.u.adjusted(c, h) : r.dst ? L.u.dst(c, h) : L.u.plain(h)));
     const other = r.corr === 'none' ? 'lmt' : 'none', a = Saju.dayHour(r.clock[other], p.zi), b = Saju.dayHour(r.used, p.zi);
     if (a.hour.i !== b.hour.i || a.day.i !== b.day.i) out.push(L.u.alt(other === 'none', a.day.i !== b.day.i ? L.pillar(a.day) : '', L.pillar(a.hour)));
   }
   if (r.sajuYear !== s.y) out.push(L.u.before(r.sajuYear, L.pillar(r.pillars[3].p), L.animal[r.pillars[3].p.b]));
-  if (r.termGap < 2 * 3600000 || (p.unknown && r.termGap < 14 * 3600000)) {
+  if (nearTerm(p, r)) {
     const t = Math.abs(r.utc - r.prevTerm.at) < Math.abs(r.nextTerm.at - r.utc) ? r.prevTerm : r.nextTerm, at = t.at + Saju.offsetMin(pl.tz, t.at) * 60000, d = new Date(at);
     out.push(L.u.near(L.term[t.k], L.date(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()), hmOf(at)));
   }
@@ -857,25 +1122,22 @@ function cityBox(p, r) {
   const pl = placeOf(p.place);
   return '<div class="ask"><p>' + L.u.cityAsk(g) + '</p><label for="cityNow">' + L.u.cityLabel + '</label><select id="cityNow" data-ch="cityNow"><option value="">' + L.u.cityNone + '</option>' + pl.p.cities.map(x => '<option value="' + esc(x[0][1]) + '"' + (x[0][1] === pl.city ? ' selected' : '') + '>' + nm(x[0]) + '</option>').join('') + '</select></div>';
 }
-function yearBody(r, l) {
-  const a = L.god[l.sg], b = L.god[l.bg], rel = relLines(r, l), u = L.u, on = !!st.months[l.y];
-  const ul = x => '<ul>' + x.map(t => '<li>' + t + '</li>').join('') + '</ul>';
-  let h = '<p class="when">' + u.span(day(l.from), day(l.to)) + '</p>';
-  h += '<h3>' + u.out + ' <span>' + a.name + '</span></h3><p>' + a.out + '</p><h3>' + u.in + ' <span>' + b.name + '</span></h3><p>' + b.in + '</p>';
-  if (rel.length) h += '<h3>' + u.meet + '</h3>' + ul(rel.map(x => '<b>' + x.tag + L.stop.trim() + '</b>' + L.gap + x.text));
-  h += '<h3>' + u.elHead + '</h3><p>' + elementLine(r, l) + '</p><h3>' + u.go + '</h3>' + ul(uniq([a.go, b.go])) + '<h3>' + u.mind + '</h3>' + ul(uniq([a.mind, b.mind]));
-  h += link('months', on ? u.monthsHide : u.months, ' data-y="' + l.y + '" aria-expanded="' + on + '"');
-  if (on) h += '<p class="when">' + u.monthsNote + '</p><ol class="months">' + Saju.monthLuck(r, l.y).map(m => {
-    const d = here(m.from), near = uniq(m.rel.filter(x => x.part === 'branch' && (x.key === 'day' || x.key === 'month')).map(x => L.relMonth(x.key, x.rel)));
-    return '<li><span class="d">' + L.md(d.m, d.d) + '</span><b>' + L.monthName(m.p) + '</b><span>' + L.god[m.sg].mo + '<em>' + [L.god[m.sg].name, L.god[m.bg].name].join(L.join) + '</em>' + (near.length ? '<em>' + near.join(L.join) + '</em>' : '') + '</span></li>';
+const sumBox = p => '<section class="sum"><div class="sumHead"><h2>' + L.u.sum + '</h2>' + link('img', L.u.img, ' data-k="sum"') + '</div><dl>' + summary(p).map(x => '<div><dt' + (x.bad ? ' class="warn"' : '') + '>' + x.k + '</dt><dd>' + x.t + '</dd></div>').join('') + '</dl></section>';
+function yearBody(r, y) {
+  const i = yearInfo(r, y), u = L.u, on = !!st.months[y];
+  let h = '<p class="when">' + i.span + '</p>' + i.flows.map(flow).join('') + sect(u.careHead, ul(i.care), true) + (i.help.length ? sect(u.helpHead, ul(i.help)) : '') + sect(u.tipHead, ul(i.tips));
+  h += link('months', on ? u.monthsHide : u.months, ' data-y="' + y + '" aria-expanded="' + on + '"');
+  if (on) h += '<p class="when">' + u.monthsNote + '</p><ol class="months">' + Saju.monthLuck(r, y).map(m => {
+    const d = here(m.from), g = L.god[m.sg], hit = m.rel.filter(x => x.part === 'branch' && (x.key === 'day' || x.key === 'month')), txt = a => uniq(a.map(x => L.relMonth(x.key, x.rel))).join(L.join), bad = hit.filter(x => /충|형/.test(x.rel)), ok = hit.filter(x => !/충|형/.test(x.rel));
+    return '<li><span class="d">' + L.md(d.m, d.d) + '</span><b>' + L.monthName(m.p) + '</b><span>' + g.mo + '<em>' + u.careShort + L.colon + g.minus + '</em>' + (bad.length ? '<em class="warn">' + txt(bad) + '</em>' : '') + (ok.length ? '<em>' + txt(ok) + '</em>' : '') + '</span></li>';
   }).join('') + '</ol>';
   return h;
 }
 function yearTab(r) {
   let h = '<ol class="rows">';
   for (let y = FIRST_YEAR; y < FIRST_YEAR + st.count; y++) {
-    const l = Saju.yearLuck(r, y), on = !!st.open[y];
-    h += '<li><button class="head" type="button" data-act="year" data-y="' + y + '" aria-expanded="' + on + '"><span class="num">' + y + '</span><span class="mid"><b>' + L.yearName(l.p) + '</b><span>' + keywords(l) + '</span></span>' + glyphs(l.p) + '</button>' + (on ? '<div class="body">' + yearBody(r, l) + '</div>' : '') + '</li>';
+    const l = Saju.yearLuck(r, y), on = !!st.open[y], minus = uniq([L.god[l.sg].minus, L.god[l.bg].minus]).join(L.join);
+    h += '<li><button class="head" type="button" data-act="year" data-y="' + y + '" aria-expanded="' + on + '"><span class="num">' + y + '</span><span class="mid"><b>' + L.yearName(l.p) + '</b><span>' + keywords(l) + '</span><span class="mi"><em>' + L.u.careShort + '</em>' + L.colon + minus + '</span></span>' + glyphs(l.p) + '</button>' + (on ? '<div class="body">' + yearBody(r, y) + '</div>' : '') + '</li>';
   }
   return h + '</ol><button class="link more" type="button" data-act="more">' + L.u.more + '</button>';
 }
@@ -883,30 +1145,43 @@ function elTab(r) {
   const chars = [[], [], [], [], []], u = L.u, sub = (t, x) => '<div class="sub"><h2>' + t + '</h2>' + x + '</div>';
   r.pillars.slice().reverse().forEach(x => { if (x.p) { chars[x.se].push(x.p.hanja[0]); chars[x.be].push(x.p.hanja[1]); } });
   let h = '<ol class="els">' + L.el.map((n, i) => '<li><span class="nm">' + n + (n === '木火土金水'[i] ? '' : '<span>' + '木火土金水'[i] + '</span>') + '</span>' + (chars[i].length ? '<span class="set" aria-hidden="true">' + chars[i].map(c => '<i class="el' + i + '">' + c + '</i>').join('') + '</span>' : '<span class="none">' + u.none + '</span>') + '<span class="ct">' + r.el[i] + '</span></li>').join('') + '</ol>';
-  const idx = [0, 1, 2, 3, 4], many = idx.filter(i => r.el[i] >= 3), none = idx.filter(i => r.el[i] === 0);
+  const many = IDX.filter(i => r.el[i] >= 3), none = IDX.filter(i => r.el[i] === 0);
+  h += sub(u.bornHead + L.colon + L.meHead(r.me, L.me[r.me][0]), '<div class="list"><p>' + L.me[r.me][1] + '</p><p class="warnLine"><b>' + u.sWeak + L.stop.trim() + '</b>' + L.gap + L.weak[r.me] + '</p></div>');
   let t = many.map(i => '<p><b>' + L.manyHead(L.el[i]) + '</b>' + L.gap + L.many[i] + '</p>').join('') + none.map(i => '<p><b>' + L.lackHead(L.el[i]) + '</b>' + L.gap + L.lack[i] + '</p>').join('');
   if (!many.length && !none.length) t = '<p>' + u.even + '</p>'; else if (!none.length) t += '<p>' + u.all + '</p>';
-  h += sub(u.elMe, '<div class="list">' + t + '</div>');
+  const care = many.map(i => ({ text: L.manyCare[i] })).concat(none.map(i => ({ text: L.lackCare[i] })));
+  h += sub(u.elMe, '<div class="list">' + t + '</div>' + (care.length ? '<div class="body">' + sect(u.careHead, ul(care), true) + '</div>' : ''));
   h += sub(u.yy(r.yy.yin, r.yy.yang), '<div class="yy" aria-hidden="true">' + '<span class="in"></span>'.repeat(r.yy.yin) + '<span class="out"></span>'.repeat(r.yy.yang) + '</div><p>' + (r.yy.yin > r.yy.yang ? u.yin : r.yy.yin < r.yy.yang ? u.yang : u.same) + '</p><p class="hint">' + u.yyNote(r.yy.yin + r.yy.yang) + '</p>');
-  return h + sub(u.meanHead, '<div class="list">' + idx.map(i => '<p><b>' + L.el[i] + '</b> ' + cap(L.mean[i]) + '</p>').join('') + '</div>');
+  return h + sub(u.meanHead, '<div class="list">' + IDX.map(i => '<p><b>' + L.el[i] + '</b> ' + cap(L.mean[i]) + '</p>').join('') + '</div>');
 }
 const luckOn = (i, cur) => { const v = st.luckOpen[st.cur + ':' + i]; return v === undefined ? cur : v; };
 function luckTab(r) {
-  const now = Date.now(), u = L.u, ym = ms => { const k = here(ms); return L.ym(k.y, k.m); };
+  const now = Date.now(), u = L.u;
   return '<ol class="rows luck">' + r.luck.map((l, i) => {
-    const cur = now >= l.from && now < l.to, on = luckOn(i, cur), age = Math.floor((l.from - r.utc) / 86400000 / 365.2422), a = L.god[l.sg], b = L.god[l.bg];
-    return '<li><button class="head" type="button" data-act="luck" data-i="' + i + '" aria-expanded="' + on + '"><span class="num">' + here(l.from).y + '<small>' + u.age(age) + '</small></span><span class="mid"><b>' + L.cycle(l.p) + (cur ? ' <span class="now">' + u.now + '</span>' : '') + '</b><span>' + keywords(l) + '</span></span>' + glyphs(l.p) + '</button>' + (on ? '<div class="body"><p class="when">' + u.luckSpan(ym(l.from), ym(l.to)) + '</p><h3>' + u.first + ' <span>' + a.name + '</span></h3><p>' + a.ten + '</p><h3>' + u.second + ' <span>' + b.name + '</span></h3><p>' + (l.bg === l.sg ? u.sameFlow : b.ten) + '</p></div>' : '') + '</li>';
+    const cur = now >= l.from && now < l.to, on = luckOn(i, cur), age = Math.floor((l.from - r.utc) / 86400000 / 365.2422), x = on && luckInfo(r, l), minus = uniq([L.god[l.sg].minus, L.god[l.bg].minus]).join(L.join);
+    return '<li><button class="head" type="button" data-act="luck" data-i="' + i + '" aria-expanded="' + on + '"><span class="num">' + here(l.from).y + '<small>' + u.age(age) + '</small></span><span class="mid"><b>' + L.cycle(l.p) + (cur ? ' <span class="now">' + u.now + '</span>' : '') + '</b><span>' + keywords(l) + '</span><span class="mi"><em>' + u.careShort + '</em>' + L.colon + minus + '</span></span>' + glyphs(l.p) + '</button>' + (on ? '<div class="body"><p class="when">' + x.span + '</p>' + x.flows.map(flow).join('') + sect(u.careHead, ul(x.care), true) + '</div>' : '') + '</li>';
   }).join('') + '</ol><p class="hint">' + u.luckNote(r.luckAge, r.forward) + '</p>';
+}
+const mini = p => { const r = chartOf(p), c = (x, s) => x.p ? '<i class="el' + (s ? x.se : x.be) + '">' + x.p.hanja[s ? 0 : 1] + '</i>' : '<i class="elx">?</i>'; return '<div><p>' + esc(p.name) + '</p><div class="mini" aria-hidden="true">' + r.pillars.map(x => c(x, true)).join('') + r.pillars.map(x => c(x, false)).join('') + '</div></div>'; };
+function pairTab(p) {
+  const q = L.P, o = partner(p);
+  if (!o) return '<div class="sub"><p>' + q.need + '</p>' + link('add', L.u.add) + '</div>';
+  const i = pairInfo(p, o), list = others(p);
+  let h = '<div class="body pairBody">';
+  if (list.length > 1) h += '<label for="pairWith" class="label2">' + q.pick + '</label><select id="pairWith" data-ch="pair">' + list.map(x => '<option value="' + x.id + '"' + (x.id === o.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>';
+  h += '<div class="duel">' + mini(p) + mini(o) + '</div><h2>' + esc(i.head) + '</h2><p class="when">' + i.count + '</p>';
+  h += i.to.map(flow).join('') + sect(q.good, ul(i.good)) + sect(q.care, ul(i.care), true) + sect(q.tipHead, ul(i.tips)) + sect(q.years, ul(i.years), true) + (i.nice.length ? sect(q.goodYears, '<p>' + i.nice.join(L.join) + '</p>') : '');
+  return h + link('img', L.u.img, ' data-k="pair"') + '<p class="hint">' + q.fine + '</p></div>';
 }
 function chartView() {
   const p = person(), r = chartOf(p), u = L.u;
   let h = '<div class="pad">' + topBar(L.title, link('add', u.add)) + '</div>';
   h += '<nav class="people pad" aria-label="' + u.people + '">' + st.people.map(x => '<button type="button" data-act="pick" data-id="' + x.id + '" aria-pressed="' + (x.id === st.cur) + '">' + esc(x.name) + '</button>').join('') + '</nav>';
   h += '<main><section class="pillars" aria-label="' + u.pillars + '">' + r.pillars.map(x => '<div><p class="col-name">' + L.col[x.key] + '</p>' + cell(x, true) + cell(x, false) + '</div>').join('') + '</section>';
-  h += '<div class="pad"><div class="me"><h2>' + L.meHead(r.me, L.me[r.me][0]) + '</h2><p>' + L.me[r.me][1] + '</p></div><div class="note">' + notes(p, r).map(x => '<p>' + x + '</p>').join('') + '</div>' + cityBox(p, r);
-  h += '<div class="tabs" role="tablist">' + ['year', 'el', 'luck'].map(t => '<button type="button" role="tab" data-act="tab" data-t="' + t + '" aria-selected="' + (st.tab === t) + '">' + u.tabs[t] + '</button>').join('') + '</div>';
-  h += '<div role="tabpanel">' + (st.tab === 'year' ? yearTab(r) : st.tab === 'el' ? elTab(r) : luckTab(r)) + '</div>';
-  h += '<footer class="foot"><div class="acts">' + link('text', u.text) + link('edit', u.edit) + link('ask', u.del) + '</div>';
+  h += '<div class="pad">' + sumBox(p) + '<details class="basis"' + ((st.basis[p.id] === undefined ? nearTerm(p, r) : st.basis[p.id]) ? ' open' : '') + '><summary>' + u.basis + L.colon + (p.unknown ? L.unknown : hmOf(r.used) + ' ' + L.hour(r.pillars[0].p.b)) + '</summary><div class="note">' + notes(p, r).map(x => '<p>' + x + '</p>').join('') + '</div></details>' + cityBox(p, r);
+  h += '<div class="tabs" role="tablist">' + ['year', 'el', 'luck', 'pair'].map(t => '<button type="button" role="tab" data-act="tab" data-t="' + t + '" aria-selected="' + (st.tab === t) + '">' + u.tabs[t] + '</button>').join('') + '</div>';
+  h += '<div role="tabpanel">' + (st.tab === 'year' ? yearTab(r) : st.tab === 'el' ? elTab(r) : st.tab === 'luck' ? luckTab(r) : pairTab(p)) + '</div>';
+  h += '<footer class="foot"><div class="acts">' + link('img', u.img) + link('text', u.text) + link('edit', u.edit) + link('ask', u.del) + '</div>';
   if (st.asking) h += '<div class="confirm" role="alert"><p>' + u.ask(esc(p.name)) + '</p><div>' + link('del', u.del) + link('keep', u.keep) + '</div></div>';
   h += '<div class="fine">' + (st.savedOk ? '' : '<p class="bad">' + u.saveFail + '</p>') + '<p' + (CHECK.bad.length ? ' class="bad"' : '') + '>' + (CHECK.bad.length ? u.bad(CHECK.bad.join(', ')) : u.ok(CHECK.n)) + '</p><p>' + u.fine + '</p></div></footer></div></main>';
   return h;
@@ -961,19 +1236,31 @@ function validate() {
 
 /* ---- 글로 보기 ---- */
 function plainText() {
-  const p = person(), r = chartOf(p), u = L.u, T = [], strip = s => s.replace(/<[^>]+>/g, '');
-  T.push('[' + u.tHead(p.name) + ']', r.pillars.slice().reverse().map(x => L.col[x.key] + ' ' + (x.p ? L.pillar(x.p) + (lang === 'ko' ? '(' + x.p.hanja + ')' : '') : L.unknown)).join(L.join));
-  notes(p, r).forEach(x => T.push(strip(x)));
-  const g = cityGroups(p, r);
-  if (g) T.push(strip(u.cityAsk(g)));
-  T.push(L.meHead(r.me, L.me[r.me][0]) + L.stop + L.me[r.me][1], u.tEl + L.colon + L.el.map((e, i) => e + ' ' + r.el[i]).join(L.join) + ' / ' + u.yy(r.yy.yin, r.yy.yang), '', '[' + u.tLuck + '] ' + u.luckNote(r.luckAge, r.forward));
-  r.luck.forEach(l => { const f = here(l.from); T.push(u.tFrom(L.ym(f.y, f.m), L.pillar(l.p)) + paren([L.god[l.sg].name, L.god[l.bg].name].join(L.join))); });
+  const p = person(), u = L.u, q = L.P, T = [], strip = s => s.replace(/<[^>]+>/g, ''), li = a => a.forEach(x => T.push('- ' + (x.tag ? x.tag + L.colon : '') + (x.text === undefined ? x : x.text)));
+  const o = st.tab === 'pair' && partner(p);
+  if (o) {
+    const i = pairInfo(p, o);
+    T.push('[' + u.tabs.pair + '] ' + i.title, i.head, i.count, '');
+    i.to.forEach(f => T.push(f.h + paren(f.tag) + L.colon + f.text));
+    [[q.good, i.good], [q.care, i.care], [q.tipHead, i.tips], [q.years, i.years]].forEach(x => { T.push('', '[' + x[0] + ']'); li(x[1]); });
+    if (i.nice.length) T.push('', '[' + q.goodYears + '] ' + i.nice.join(L.join));
+    T.push('', q.fine);
+    return T.join('\n');
+  }
+  const r = chartOf(p), g = cityGroups(p, r);
+  T.push('[' + u.tHead(p.name) + ']', r.pillars.slice().reverse().map(x => L.col[x.key] + ' ' + (x.p ? L.pillar(x.p) + (lang === 'ko' ? '(' + x.p.hanja + ')' : '') : L.unknown)).join(L.join), '', '[' + u.sum + ']');
+  summary(p).forEach(x => T.push('- ' + x.k + L.colon + x.t));
+  T.push(u.tEl + L.colon + L.el.map((e, i) => e + ' ' + r.el[i]).join(L.join) + ' / ' + u.yy(r.yy.yin, r.yy.yang), '', '[' + u.basis + ']');
+  notes(p, r).forEach(x => T.push('- ' + strip(x)));
+  if (g) T.push('- ' + strip(u.cityAsk(g)));
+  T.push('', '[' + u.bornHead + ']', L.meHead(r.me, L.me[r.me][0]) + L.stop + L.me[r.me][1], '', '[' + u.tLuck + '] ' + u.luckNote(r.luckAge, r.forward));
+  r.luck.forEach(l => { const f = here(l.from); T.push(u.tFrom(L.ym(f.y, f.m), L.pillar(l.p)) + paren([L.god[l.sg].name, L.god[l.bg].name].join(L.join)) + L.colon + keywords(l)); });
   T.push('', '[' + u.tYear + ']');
   for (let y = FIRST_YEAR; y < FIRST_YEAR + st.count; y++) {
-    const l = Saju.yearLuck(r, y), a = L.god[l.sg], b = L.god[l.bg];
-    T.push(y + ' ' + L.yearName(l.p) + paren([a.name, b.name].join(L.join)) + L.colon + keywords(l), '- ' + a.out, '- ' + b.in);
-    relLines(r, l).forEach(x => T.push('- ' + x.tag + L.colon + x.text));
-    T.push('- ' + elementLine(r, l), '');
+    const i = yearInfo(r, y);
+    T.push(y + ' ' + i.name + paren(i.flows.map(f => f.tag).join(L.join)) + L.colon + i.words);
+    i.flows.forEach(f => T.push('- ' + f.text));
+    T.push(u.careHead); li(i.care); if (i.help.length) { T.push(u.helpHead); li(i.help); } T.push(u.tipHead); li(i.tips); T.push('');
   }
   T.push(u.tEnd);
   return T.join('\n');
@@ -981,6 +1268,116 @@ function plainText() {
 function textView() {
   const u = L.u;
   return '<div class="pad">' + topBar(u.text, link('back', u.close)) + '<p class="hint">' + u.textHint + '</p><textarea id="t" readonly aria-label="' + u.text + '">' + esc(plainText()) + '</textarea><button class="btn tight" type="button" data-act="copy">' + u.copy + '</button><p class="hint" id="copied" role="status"></p></div>';
+}
+
+/* ---- 이미지로 저장 ---- */
+const PAPER = { ground: '#F1F5F4', ink: '#1A2225', soft: '#526068', line: '#CBD6D5', warn: '#A33422', el: ['#2E7D64', '#C5412E', '#E0A92F', '#C6D0D2', '#22313F'], on: ['#FFFFFF', '#FFFFFF', '#1A2225', '#1A2225', '#FFFFFF'] };
+const FONT = { ko: '"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR",sans-serif', en: '-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', ja: '"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif', zh: '"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif' };
+const HANJA = '"Hiragino Mincho ProN","Songti TC","Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif';
+const NO_HEAD = '、。，．！？）」』”：；〜';                                          // 줄 맨 앞에 오면 안 되는 부호
+function wrapText(c, text, max) {
+  const cjk = lang === 'ja' || lang === 'zh', fit = s => c.measureText(s).width <= max, out = [];
+  let line = '';
+  (cjk ? text.match(/[A-Za-z0-9.:+-]+|\s|[^\s]/gu) : text.split(/( +)/)).forEach(w => {
+    if (!line && /^\s*$/.test(w)) return;
+    if (fit((line + w).trimEnd())) { line += w; return; }
+    if (cjk && line.length > 2 && NO_HEAD.includes(w)) { let n = line.length - 1; while (n > 1 && NO_HEAD.includes(line[n])) n--; out.push(line.slice(0, n).trimEnd()); line = line.slice(n) + w; return; }
+    if (line) out.push(line.trimEnd());
+    line = w.trimStart();
+    while (!fit(line)) { let n = line.length - 1; while (n > 1 && !fit(line.slice(0, n))) n--; out.push(line.slice(0, n)); line = line.slice(n); }
+  });
+  if (line.trim()) out.push(line.trimEnd());
+  return out;
+}
+/* 높이를 먼저 재고 같은 순서로 다시 그린다 */
+function paint(o) {
+  const W = 1080, X = 64, IW = W - X * 2, p = person(), r = chartOf(p), u = L.u, q = L.P, cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const run = draw => {
+    let y = 56;
+    const font = (w, s, f) => { c.font = w + ' ' + s + 'px ' + (f || FONT[lang]); };
+    const text = (t, s, w, color, at) => {
+      const k = Object.assign({ x: X, w: IW, lh: Math.round(s * 1.55), after: 0 }, at);
+      font(w, s); const lines = wrapText(c, String(t), k.w);
+      if (draw) { c.fillStyle = color || PAPER.ink; c.textAlign = 'left'; c.textBaseline = 'middle'; lines.forEach((t2, i) => c.fillText(t2, k.x, y + k.lh * (i + 0.5))); }
+      y += k.lh * lines.length + k.after;
+      return lines.length;
+    };
+    const rule = (a, b) => { y += a; if (draw) { c.fillStyle = PAPER.line; c.fillRect(X, y, IW, 2); } y += b; };
+    const tile = (x, yy, w, h, e, ch, size) => { if (!draw) return; c.fillStyle = e < 0 ? '#FFFFFF' : PAPER.el[e]; c.fillRect(x, yy, w, h); c.fillStyle = e < 0 ? PAPER.soft : PAPER.on[e]; c.textAlign = 'center'; c.textBaseline = 'middle'; font(400, size, HANJA); c.fillText(ch, x + w / 2, yy + h / 2); };
+    const head = (t, bad, tag) => { y += 34; font(700, 36); const w = c.measureText(t + ' ').width; text(t, 36, 700, bad ? PAPER.warn : PAPER.ink, { lh: 52 }); if (tag && draw) { font(500, 34); c.fillStyle = PAPER.soft; c.textAlign = 'left'; c.fillText(tag, X + w, y - 26); } y += 6; };
+    const list = a => a.forEach(t => { const s = (t.tag ? t.tag + L.stop : '') + (t.text === undefined ? t : t.text); if (draw) { c.fillStyle = PAPER.soft; c.fillRect(X, y + 24, 12, 12); } text(s, 36, 400, PAPER.ink, { x: X + 36, w: IW - 36, lh: 58, after: 8 }); });
+    const flows = a => a.forEach(f => { head(f.h, false, f.tag); text(f.text, 36, 400, PAPER.ink, { lh: 58 }); });
+    const four = (pp, x0, w, h, big) => { const rr = chartOf(pp); rr.pillars.forEach((z, i) => { const x = x0 + i * w; if (!z.p) { tile(x, y, w, h * 2, -1, '?', big * 0.6); return; } tile(x, y, w, h, z.se, z.p.hanja[0], big); tile(x, y + h, w, h, z.be, z.p.hanja[1], big); }); };
+
+    text(L.title, 30, 600, PAPER.soft, { lh: 44 });
+    if (o.kind === 'pair') {
+      const b = partner(p), i = pairInfo(p, b), hw = (IW - 48) / 2;
+      text(i.title, 64, 700, PAPER.ink, { lh: 88, after: 24 });
+      if (o.birth) [p, b].forEach(z => text(z.name + L.colon + birthLine(z, chartOf(z)), 30, 400, PAPER.soft, { lh: 46 }));
+      if (o.birth) y += 20;
+      const y0 = y; text(p.name, 32, 600, PAPER.soft, { w: hw, lh: 52 }); const y1 = y; y = y0; text(b.name, 32, 600, PAPER.soft, { x: X + hw + 48, w: hw, lh: 52 }); y = Math.max(y, y1) + 6;
+      four(p, X, hw / 4, 112, 64); four(b, X + hw + 48, hw / 4, 112, 64); y += 224 + 36;
+      text(i.head, 46, 700, PAPER.ink, { lh: 68 }); text(i.count, 34, 400, PAPER.soft, { lh: 54 });
+      flows(i.to); head(q.good); list(i.good); head(q.care, true); list(i.care); head(q.tipHead); list(i.tips); head(q.years, true); list(i.years);
+      if (i.nice.length) { head(q.goodYears); text(i.nice.join(L.join), 36, 400, PAPER.ink, { lh: 58 }); }
+      rule(40, 28); text(q.fine, 28, 400, PAPER.soft, { lh: 44 });
+    } else {
+      text(p.name, 72, 700, PAPER.ink, { lh: 96, after: o.birth ? 0 : 16 });
+      if (o.birth) text(birthLine(p, r), 32, 400, PAPER.soft, { lh: 50, after: 20 });
+      const h = o.kind === 'sum' ? 300 : 150, w = W / 4;
+      if (o.kind === 'sum') {
+        r.pillars.forEach((z, i) => { if (draw) { font(400, 32); c.fillStyle = PAPER.soft; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L.col[z.key], w * (i + 0.5), y + 22); } });
+        y += 52;
+        r.pillars.forEach((z, i) => {
+          if (!z.p) { tile(w * i, y, w, h * 2, -1, '?', 90); return; }
+          [[true, y], [false, y + h]].forEach(k => {
+            const e = k[0] ? z.se : z.be; tile(w * i, k[1], w, h, e, z.p.hanja[k[0] ? 0 : 1], 132);
+            if (draw) { c.fillStyle = PAPER.on[e]; font(400, lang === 'en' ? 27 : 31); c.fillText(k[0] && z.key === 'day' ? L.meTag : L.god[k[0] ? z.sg : z.bg].name, w * (i + 0.5), k[1] + 36); font(700, lang === 'en' ? 29 : 33); c.fillText(k[0] ? L.readStem(z.p.s) : L.readBranch(z.p.b), w * (i + 0.5), k[1] + h - 36); }
+          });
+        });
+        y += h * 2 + 44;
+        text(u.sum, 46, 700, PAPER.ink, { lh: 68, after: 8 });
+        summary(p).forEach(s => { rule(6, 18); const y0 = y; text(s.k, 34, 700, s.bad ? PAPER.warn : PAPER.ink, { w: 290, lh: 56 }); const y1 = y; y = y0; text(s.t, 36, 400, PAPER.ink, { x: X + 316, w: IW - 316, lh: 56 }); y = Math.max(y, y1) + 10; });
+        rule(6, 26);
+        text(L.el.map((e, i) => e + ' ' + r.el[i]).join(L.join) + ' / ' + u.yy(r.yy.yin, r.yy.yang), 34, 600, PAPER.ink, { lh: 54 });
+      } else {
+        const i = yearInfo(r, o.year), e1 = i.l.se, e2 = i.l.be;
+        r.pillars.forEach((z, n) => { if (!z.p) { tile(w * n, y, w, 224, -1, '?', 70); return; } tile(w * n, y, w, 112, z.se, z.p.hanja[0], 70); tile(w * n, y + 112, w, 112, z.be, z.p.hanja[1], 70); });
+        y += 224 + 48;
+        if (draw) { tile(W - X - 176, y, 88, 108, e1, i.l.p.hanja[0], 58); tile(W - X - 88, y, 88, 108, e2, i.l.p.hanja[1], 58); }
+        text(i.y + ' ' + i.name, 56, 700, PAPER.ink, { w: IW - 210, lh: 74 }); text(i.words, 36, 600, PAPER.ink, { w: IW - 210, lh: 56 }); text(i.span, 30, 400, PAPER.soft, { lh: 48 });
+        flows(i.flows); head(u.careHead, true); list(i.care); if (i.help.length) { head(u.helpHead); list(i.help); } head(u.tipHead); list(i.tips);
+      }
+      rule(40, 28); text(u.fine, 28, 400, PAPER.soft, { lh: 44 });
+    }
+    return Math.ceil(y + 48);
+  };
+  cv.width = W; cv.height = 100; cv.height = run(false);
+  c.fillStyle = PAPER.ground; c.fillRect(0, 0, W, cv.height); run(true);
+  return cv;
+}
+/* ===== 이미지 내보내기 : 피클 내보내기(공유 시트) 기능으로 바꿀 곳 =====
+   성공하면 'ok', 사용자가 닫으면 'cancel', 막혀 있으면 'manual'을 돌려준다 */
+async function exportImage(blob, name) {
+  const file = new File([blob], name, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return 'ok'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  }
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return 'manual';
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return 'ok'; } catch (e) { return 'manual'; }
+}
+/* ===== 이미지 내보내기 끝 ===== */
+function makeImage() {
+  const o = st.img, cv = paint(o), im = $('#shot');
+  im.src = cv.toDataURL('image/png'); im.width = cv.width; im.height = cv.height;
+  st.blob = null; cv.toBlob(b => { st.blob = b; }, 'image/png');
+}
+function imageView() {
+  const u = L.u, o = st.img, p = person(), list = others(p), kinds = [['sum', u.imgKinds[0]], ['year', u.imgKinds[1]]].concat(list.length ? [['pair', u.imgKinds[2]]] : []);
+  let h = '<div class="pad imgView">' + topBar(u.img, link('back', u.close)) + '<div class="pick">' + kinds.map(k => radio('imgKind', k[0], o.kind, k[1])).join('') + '</div>';
+  if (o.kind === 'year') { h += '<label for="imgYear" class="label2">' + u.imgYear + '</label><select id="imgYear" data-ch="imgYear">'; for (let y = FIRST_YEAR; y < FIRST_YEAR + st.count; y++) h += '<option' + (y === o.year ? ' selected' : '') + '>' + y + '</option>'; h += '</select>'; }
+  if (o.kind === 'pair' && list.length > 1) h += '<label for="pairWith" class="label2">' + L.P.pick + '</label><select id="pairWith" data-ch="pair">' + list.map(x => '<option value="' + x.id + '"' + (x.id === partner(p).id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>';
+  return h + '<label class="check"><input type="checkbox" data-ch="imgBirth"' + (o.birth ? ' checked' : '') + '>' + u.imgBirth + '</label><p class="hint">' + u.imgBirthHint + '</p><button class="btn tight" type="button" data-act="saveImg">' + u.imgSave + '</button><p class="hint" id="imgMsg" role="status">' + u.imgHint + '</p><img id="shot" alt="' + u.imgAlt + '"></div>';
 }
 
 /* ---- 계산 점검: 공개된 기준값과 맞는지 앱을 열 때마다 확인 ---- */
@@ -1007,7 +1404,8 @@ const CHECK = (function () {
 function render(focus) {
   const y = window.scrollY;
   document.documentElement.lang = L.html; document.title = L.title;
-  document.getElementById('app').innerHTML = '<div class="wrap">' + (st.view === 'form' ? formView() : st.view === 'text' ? textView() : chartView()) + '</div>';
+  document.getElementById('app').innerHTML = '<div class="wrap">' + (st.view === 'form' ? formView() : st.view === 'text' ? textView() : st.view === 'image' ? imageView() : chartView()) + '</div>';
+  if (st.view === 'image') makeImage();
   window.scrollTo(0, focus === 'top' ? 0 : y);
   if (focus && focus !== 'top') { const el = $(focus); if (el) el.focus({ preventScroll: true }); }
 }
@@ -1031,6 +1429,12 @@ document.addEventListener('click', async e => {
   if (a === 'keep') { st.asking = false; return render('[data-act=ask]'); }
   if (a === 'del') { st.people = st.people.filter(p => p.id !== st.cur); st.asking = false; st.cur = st.people.length ? st.people[0].id : null; await keep(); return st.people.length ? render('top') : openForm(null); }
   if (a === 'text') { st.view = 'text'; return render('top'); }
+  if (a === 'img') { st.img.kind = b.dataset.k || (st.tab === 'pair' && others(person()).length ? 'pair' : 'sum'); st.img.year = nowYear(); st.view = 'image'; return render('top'); }
+  if (a === 'saveImg') {
+    if (!st.blob) return;
+    const r = await exportImage(st.blob, 'saju-' + st.img.kind + (st.img.kind === 'year' ? '-' + st.img.year : '') + '.png');
+    $('#imgMsg').textContent = r === 'ok' ? L.u.imgDone : r === 'manual' ? L.u.imgManual : L.u.imgHint;
+  }
   if (a === 'copy') {
     const t = $('#t'); t.focus(); t.setSelectionRange(0, t.value.length);
     let ok = false;
@@ -1043,8 +1447,14 @@ document.addEventListener('change', async e => {
   if (t.name === 'unknown') $('#time').hidden = t.checked;
   if (t.name === 'place') { const sp = t.value !== '__' && country(t.value).split; $('#custom').hidden = t.value !== '__'; $('#cityBox').hidden = !sp; $('#city').innerHTML = sp ? cityOptions(t.value, '') : ''; }
   if (t.dataset.ch === 'lang') { if (st.view === 'form') grab(); setLang(t.value); t.blur(); render(); if (store.saveLang) await store.saveLang(lang); }
-  if (t.dataset.ch === 'cityNow') { const p = person(), q = modern(p.place); p.place = t.value ? { c: q.c, city: t.value } : { c: q.c }; await keep(); render('#cityNow'); }
+  if (t.dataset.ch === 'cityNow') { const p = person(), q = modern(p.place); p.place = t.value ? { c: q.c, city: t.value } : { c: q.c }; t.blur(); render(); await keep(); }
+  if (t.dataset.ch === 'pair') { st.pair = t.value; t.blur(); render(); }
+  if (t.dataset.ch === 'imgYear') { st.img.year = Number(t.value); t.blur(); makeImage(); }
+  if (t.dataset.ch === 'imgBirth') { st.img.birth = t.checked; makeImage(); }
+  if (t.name === 'imgKind') { st.img.kind = t.value; render('input[name=imgKind][value=' + t.value + ']'); }
 });
+/* 계산 기준을 펴고 접은 상태는 사람마다 따로 기억 */
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('basis') && person()) st.basis[person().id] = d.open; }, true);
 document.addEventListener('submit', async e => {
   e.preventDefault();
   grab();
